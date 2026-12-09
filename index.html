@@ -3,136 +3,398 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Навигация НовГУ — MVP</title>
+  <title>СтудНавигатор НовГУ — MVP</title>
   <style>
-    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f4f4f9; }
-    canvas { background: #fff; border: 1px solid #ccc; width: 100%; max-width: 400px; display: block; margin: 12px 0; }
-    .controls { display: flex; flex-direction: column; gap: 8px; max-width: 400px; }
-    button, select { padding: 10px; font-size: 16px; }
-    .status { font-size: 14px; color: #333; background: #e9ecef; padding: 8px; border-radius: 4px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+    .container { max-width: 440px; margin: 0 auto; }
+    h3 { margin: 0 0 12px; font-size: 20px; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 12px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    select, button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      margin-top: 6px;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    canvas {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      width: 100%;
+      display: block;
+    }
+    .steps-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .steps-list li { margin-bottom: 4px; }
+    .status {
+      font-size: 13px;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
+<div class="container">
+  <h3>СтудНавигатор НовГУ</h3>
 
-  <h3>Навигатор (Прототип этажа)</h3>
-  
-  <div class="controls">
-    <select id="targetRoom">
-      <option value="aud_105">Куда идем: Ауд. 105</option>
-      <option value="stairs_1">Куда идем: Лестница на 2 этаж</option>
-    </select>
-    <button id="startSensorsBtn">1. Включить датчики (Шаги / Компас)</button>
-    <button id="calibrateBtn">2. Сбросить позицию по табличке «Ауд. 105»</button>
+  <div class="card">
+    <div class="badge" id="locationBadge">Корпус №1 • 1 этаж</div>
+
+    <div class="field">
+      <label for="startRoom">Откуда (или табличка рядом):</label>
+      <select id="startRoom"></select>
+    </div>
+
+    <div class="field">
+      <label for="targetRoom">Куда идем:</label>
+      <select id="targetRoom"></select>
+    </div>
+
+    <button class="btn-primary" id="calibrateBtn">Я сейчас у выбранной точки старта</button>
+    <button class="btn-secondary" id="startSensorsBtn">Включить шагомер / компас (тест)</button>
   </div>
 
-  <canvas id="mapCanvas" width="300" height="300"></canvas>
-  <div class="status" id="statusLog">Ожидание запуска датчиков...</div>
+  <div class="card">
+    <canvas id="mapCanvas" width="360" height="320"></canvas>
+    <div class="status" id="statusLog">Выберите точки «Откуда» и «Куда» для построения маршрута.</div>
+  </div>
 
-  <script>
-    // Граф этажа (координаты в условных единицах карты)
-    const nodes = {
-      entry_main: { x: 40, y: 260, label: 'Вход (QR)' },
-      hall_1:     { x: 40, y: 140, label: 'Холл' },
-      aud_105:    { x: 150, y: 140, label: 'Ауд. 105' },
-      stairs_1:   { x: 260, y: 140, label: 'Лестница' }
+  <div class="card">
+    <strong>Пошаговый маршрут:</strong>
+    <ol class="steps-list" id="routeInstructions"></ol>
+  </div>
+</div>
+
+<script>
+  // =========================================================
+  // 1. ДАННЫЕ КАРТЫ (завтра заменим на реальные замеры корпуса)
+  // =========================================================
+  const GRAPH_DATA = {
+    building: 'Корпус №1',
+    floor: 1,
+    nodes: {
+      entry_main: { x: 60,  y: 270, label: 'Главный вход', type: 'entry', align: 'right' },
+      wardrobe:   { x: 150, y: 270, label: 'Гардероб',     type: 'service', align: 'center' },
+      hall_1:     { x: 60,  y: 160, label: 'Холл',         type: 'junction', align: 'left' },
+      aud_105:    { x: 175, y: 160, label: 'Ауд. 105',     type: 'room', align: 'center' },
+      stairs_1:   { x: 290, y: 160, label: 'Лестница',     type: 'stairs', align: 'left' },
+      deanery:    { x: 290, y: 65,  label: 'Деканат',      type: 'service', align: 'left' }
+    },
+    // Рёбра графа: from, to, steps (количество шагов), hint (подсказка направления)
+    edges: [
+      { from: 'entry_main', to: 'wardrobe', steps: 10, hint: 'пройдите направо к гардеробу' },
+      { from: 'entry_main', to: 'hall_1',   steps: 15, hint: 'идите прямо в центральный холл' },
+      { from: 'hall_1',     to: 'aud_105',  steps: 14, hint: 'поверните направо по коридору' },
+      { from: 'aud_105',    to: 'stairs_1', steps: 14, hint: 'продолжайте движение прямо до конца коридора' },
+      { from: 'stairs_1',   to: 'deanery',  steps: 12, hint: 'поверните налево в крыло администрации' }
+    ]
+  };
+
+  // =========================================================
+  // 2. ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА И ПАРАМЕТРОВ URL (?from=...&to=...)
+  // =========================================================
+  const startSelect = document.getElementById('startRoom');
+  const targetSelect = document.getElementById('targetRoom');
+  const canvas = document.getElementById('mapCanvas');
+  const ctx = canvas.getContext('2d');
+  const statusLog = document.getElementById('statusLog');
+  const instructionsEl = document.getElementById('routeInstructions');
+
+  let userPos = {
+    x: GRAPH_DATA.nodes.entry_main.x,
+    y: GRAPH_DATA.nodes.entry_main.y,
+    heading: 0,
+    steps: 0
+  };
+  let currentPath = [];
+  const STEP_LENGTH_PX = 7;
+
+  function populateSelects() {
+    const entries = Object.entries(GRAPH_DATA.nodes);
+    entries.forEach(([id, node]) => {
+      const opt1 = new Option(node.label, id);
+      const opt2 = new Option(node.label, id);
+      startSelect.add(opt1);
+      targetSelect.add(opt2);
+    });
+
+    // Чтение параметров из ссылки (для QR-кодов и MAX-бота)
+    const params = new URLSearchParams(window.location.search);
+    const fromParam = params.get('from');
+    const toParam = params.get('to');
+
+    startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_main';
+    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'aud_105';
+    resetUserToNode(startSelect.value);
+  }
+
+  function resetUserToNode(nodeId) {
+    const node = GRAPH_DATA.nodes[nodeId];
+    if (!node) return;
+    userPos.x = node.x;
+    userPos.y = node.y;
+    userPos.steps = 0;
+  }
+
+  // =========================================================
+  // 3. ПОИСК КРАТЧАЙШЕГО ПУТИ (Дейкстра по шагам)
+  // =========================================================
+  function findShortestPath(startId, endId) {
+    if (startId === endId) return { path: [startId], totalSteps: 0, stepsDetails: [] };
+
+    const adj = {};
+    Object.keys(GRAPH_DATA.nodes).forEach(id => adj[id] = []);
+    GRAPH_DATA.edges.forEach(edge => {
+      adj[edge.from].push({ node: edge.to, steps: edge.steps, hint: edge.hint });
+      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: `вернитесь обратно (${edge.hint})` });
+    });
+
+    const dist = {};
+    const prev = {};
+    const visited = new Set();
+    Object.keys(GRAPH_DATA.nodes).forEach(id => dist[id] = Infinity);
+    dist[startId] = 0;
+
+    while (visited.size < Object.keys(GRAPH_DATA.nodes).length) {
+      let u = null;
+      for (const id of Object.keys(dist)) {
+        if (!visited.has(id) && (u === null || dist[id] < dist[u])) u = id;
+      }
+      if (u === null || dist[u] === Infinity) break;
+      visited.add(u);
+
+      for (const neighbor of adj[u]) {
+        const alt = dist[u] + neighbor.steps;
+        if (alt < dist[neighbor.node]) {
+          dist[neighbor.node] = alt;
+          prev[neighbor.node] = { id: u, steps: neighbor.steps, hint: neighbor.hint };
+        }
+      }
+    }
+
+    const path = [];
+    const stepsDetails = [];
+    let curr = endId;
+    while (curr) {
+      path.unshift(curr);
+      if (prev[curr]) {
+        stepsDetails.unshift({
+          from: prev[curr].id,
+          to: curr,
+          steps: prev[curr].steps,
+          hint: prev[curr].hint
+        });
+        curr = prev[curr].id;
+      } else {
+        curr = null;
+      }
+    }
+
+    return {
+      path: path[0] === startId ? path : [],
+      totalSteps: dist[endId] === Infinity ? 0 : dist[endId],
+      stepsDetails
     };
+  }
 
-    // Текущая позиция пользователя (старт от входного QR-кода)
-    let userPos = { x: 40, y: 260, heading: 0, steps: 0 };
-    const STEP_LENGTH_PX = 8; // Масштаб одного шага на карте
+  // =========================================================
+  // 4. ОТРИСОВКА КАРТЫ И ПОШАГОВЫХ ИНСТРУКЦИЙ
+  // =========================================================
+  function updateRoute() {
+    const startId = startSelect.value;
+    const endId = targetSelect.value;
+    const result = findShortestPath(startId, endId);
+    currentPath = result.path;
 
-    const canvas = document.getElementById('mapCanvas');
-    const ctx = canvas.getContext('2d');
-    const statusLog = document.getElementById('statusLog');
+    // Обновляем URL без перезагрузки страницы (удобно копировать/делиться)
+    const url = new URL(window.location);
+    url.searchParams.set('from', startId);
+    url.searchParams.set('to', endId);
+    window.history.replaceState({}, '', url);
 
-    function drawMap() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    renderInstructions(result);
+    drawMap();
+  }
 
-      // Отрисовка коридоров (ребер графа)
-      ctx.strokeStyle = '#bbb';
+  function renderInstructions(result) {
+    instructionsEl.innerHTML = '';
+    if (startSelect.value === targetSelect.value) {
+      instructionsEl.innerHTML = '<li>Вы уже находитесь в точке назначения.</li>';
+      statusLog.innerText = 'Точка старта и цель совпадают.';
+      return;
+    }
+    if (!result.path.length) {
+      instructionsEl.innerHTML = '<li>Маршрут между выбранными точками не найден.</li>';
+      return;
+    }
+
+    result.stepsDetails.forEach(step => {
+      const fromName = GRAPH_DATA.nodes[step.from].label;
+      const toName = GRAPH_DATA.nodes[step.to].label;
+      const li = document.createElement('li');
+      li.innerHTML = `От <b>${fromName}</b> ${step.hint} до <b>${toName}</b> (~${step.steps} шагов)`;
+      instructionsEl.appendChild(li);
+    });
+
+    const approxSec = Math.round(result.totalSteps * 0.6);
+    statusLog.innerText = `Дистанция: ~${result.totalSteps} шагов (~${approxSec} сек. ходьбы)`;
+  }
+
+  function drawMap() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 1. Все коридоры (серый фон)
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    GRAPH_DATA.edges.forEach(edge => {
+      const n1 = GRAPH_DATA.nodes[edge.from];
+      const n2 = GRAPH_DATA.nodes[edge.to];
+      ctx.strokeStyle = '#d1d5db';
       ctx.lineWidth = 14;
       ctx.beginPath();
-      ctx.moveTo(nodes.entry_main.x, nodes.entry_main.y);
-      ctx.lineTo(nodes.hall_1.x, nodes.hall_1.y);
-      ctx.lineTo(nodes.stairs_1.x, nodes.stairs_1.y);
+      ctx.moveTo(n1.x, n1.y);
+      ctx.lineTo(n2.x, n2.y);
       ctx.stroke();
+    });
 
-      // Отрисовка точек (узлов)
-      Object.values(nodes).forEach(node => {
-        ctx.fillStyle = '#4a148c';
-        ctx.beginPath();
-        ctx.arc(node.x, node.y, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#000';
-        ctx.font = '12px sans-serif';
-        ctx.fillText(node.label, node.x + 10, node.y + 4);
-      });
-
-      // Отрисовка пользователя
-      ctx.fillStyle = '#e53935';
+    // 2. Подсветка активного маршрута (синяя линия)
+    if (currentPath.length > 1) {
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.arc(userPos.x, userPos.y, 7, 0, Math.PI * 2);
+      currentPath.forEach((nodeId, idx) => {
+        const n = GRAPH_DATA.nodes[nodeId];
+        if (idx === 0) ctx.moveTo(n.x, n.y);
+        else ctx.lineTo(n.x, n.y);
+      });
+      ctx.stroke();
+    }
+
+    // 3. Узлы и подписи (с умным выравниванием, чтобы текст не обрезался)
+    Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      const isStart = id === startSelect.value;
+      const isTarget = id === targetSelect.value;
+
+      ctx.fillStyle = isTarget ? '#16a34a' : (isStart ? '#2563eb' : '#4b5563');
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, isStart || isTarget ? 7 : 5, 0, Math.PI * 2);
       ctx.fill();
-    }
 
-    // Детектор шагов по акселерометру (базовый пороговый алгоритм)
-    let lastAccel = 0;
-    let stepCooldown = false;
-
-    function handleMotion(event) {
-      const acc = event.accelerationIncludingGravity;
-      if (!acc) return;
-      const magnitude = Math.sqrt(acc.x**2 + acc.y**2 + acc.z**2);
-      const delta = Math.abs(magnitude - lastAccel);
-      lastAccel = magnitude;
-
-      if (delta > 3.2 && !stepCooldown) {
-        userPos.steps++;
-        stepCooldown = true;
-        setTimeout(() => stepCooldown = false, 350); // Защита от двойного срабатывания
-
-        // Смещение точки с учетом текущего угла поворота
-        const rad = (userPos.heading * Math.PI) / 180;
-        userPos.x += Math.sin(rad) * STEP_LENGTH_PX;
-        userPos.y -= Math.cos(rad) * STEP_LENGTH_PX;
-
-        updateStatus();
-        drawMap();
-      }
-    }
-
-    // Определение угла поворота (компас / гироскоп)
-    function handleOrientation(event) {
-      if (event.alpha !== null) {
-        userPos.heading = Math.round(360 - event.alpha);
-        updateStatus();
-      }
-    }
-
-    function updateStatus() {
-      statusLog.innerText = `Шагов: ${userPos.steps} | Азимут: ${userPos.heading}° | Координаты: (${Math.round(userPos.x)}, ${Math.round(userPos.y)})`;
-    }
-
-    // Запуск датчиков (для iOS требуется явное разрешение по клику)
-    document.getElementById('startSensorsBtn').addEventListener('click', async () => {
-      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        await DeviceMotionEvent.requestPermission();
-      }
-      window.addEventListener('devicemotion', handleMotion);
-      window.addEventListener('deviceorientation', handleOrientation);
-      statusLog.innerText = 'Датчики активны. Начните идти со смартфоном в руке.';
+      ctx.fillStyle = '#111827';
+      ctx.font = (isStart || isTarget) ? 'bold 12px sans-serif' : '12px sans-serif';
+      ctx.textAlign = node.align || 'center';
+      const offsetY = node.y > 220 ? 20 : -12;
+      ctx.fillText(node.label, node.x, node.y + offsetY);
     });
 
-    // Сброс погрешности при наведении камеры на табличку (имитация работы CV-модуля)
-    document.getElementById('calibrateBtn').addEventListener('click', () => {
-      userPos.x = nodes.aud_105.x;
-      userPos.y = nodes.aud_105.y;
-      updateStatus();
+    // 4. Маркер текущей позиции пользователя
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(userPos.x, userPos.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // =========================================================
+  // 5. ДАТЧИКИ ШАГОВ / КОМПАСА (опционально)
+  // =========================================================
+  let lastAccel = 0;
+  let stepCooldown = false;
+
+  function handleMotion(event) {
+    const acc = event.accelerationIncludingGravity;
+    if (!acc) return;
+    const magnitude = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2);
+    const delta = Math.abs(magnitude - lastAccel);
+    lastAccel = magnitude;
+
+    if (delta > 3.2 && !stepCooldown) {
+      userPos.steps++;
+      stepCooldown = true;
+      setTimeout(() => stepCooldown = false, 350);
+
+      const rad = (userPos.heading * Math.PI) / 180;
+      userPos.x += Math.sin(rad) * STEP_LENGTH_PX;
+      userPos.y -= Math.cos(rad) * STEP_LENGTH_PX;
+
+      statusLog.innerText = `Шагов: ${userPos.steps} | Азимут: ${userPos.heading}°`;
       drawMap();
-      alert('Позиция откалибрована по табличке Ауд. 105!');
-    });
+    }
+  }
 
-    drawMap();
-  </script>
+  function handleOrientation(event) {
+    if (event.alpha !== null) {
+      userPos.heading = Math.round(360 - event.alpha);
+    }
+  }
+
+  startSelect.addEventListener('change', () => {
+    resetUserToNode(startSelect.value);
+    updateRoute();
+  });
+
+  targetSelect.addEventListener('change', updateRoute);
+
+  document.getElementById('calibrateBtn').addEventListener('click', () => {
+    resetUserToNode(startSelect.value);
+    updateRoute();
+    statusLog.innerText = `Позиция сброшена на: ${GRAPH_DATA.nodes[startSelect.value].label}`;
+  });
+
+  document.getElementById('startSensorsBtn').addEventListener('click', async () => {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      await DeviceMotionEvent.requestPermission();
+    }
+    window.addEventListener('devicemotion', handleMotion);
+    window.addEventListener('deviceorientation', handleOrientation);
+    statusLog.innerText = 'Датчики активны. Начните идти со смартфоном в руке.';
+  });
+
+  populateSelects();
+  updateRoute();
+</script>
 </body>
 </html>
