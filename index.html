@@ -867,7 +867,11 @@
     ctx.stroke();
   }
 
+  const STEP_THRESHOLD = 2.4;      // Порог импульса (увеличь до 2.8–3.2, если всё ещё лишние шаги)
+  const STEP_COOLDOWN_MS = 520;    // Мин. пауза между шагами в мс (~0.52 сек)
+
   let lastMag = null;
+  let prevDelta = 0;
   let stepCooldown = false;
   let debugTimer = null;
 
@@ -878,7 +882,6 @@
     }
     userPos.steps++;
 
-    // Двигаем маркер вдоль активного маршрута, если он построен
     if (currentPath.length > 1) {
       const targetId = currentPath[currentPath.length - 1];
       const goal = GRAPH_DATA.nodes[targetId];
@@ -912,23 +915,79 @@
     }
 
     const delta = Math.abs(mag - lastMag);
-    lastMag = lastMag * 0.65 + mag * 0.35;
+    // Сглаживаем базовый уровень, чтобы убрать мелкий шум
+    lastMag = lastMag * 0.75 + mag * 0.25;
 
     const debugEl = document.getElementById('sensorDebug');
     if (debugEl && !stepCooldown) {
-      debugEl.innerText = `Датчик активен • Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
+      debugEl.innerText = `Датчик активен • Шагов: ${userPos.steps} • Пик: ${delta.toFixed(1)}`;
     }
 
-    if (delta > 1.25 && !stepCooldown) {
+    // Считаем шаг на пике импульса после прохождения порога
+    if (!stepCooldown && prevDelta >= STEP_THRESHOLD && delta < prevDelta) {
       stepCooldown = true;
-      setTimeout(() => { stepCooldown = false; }, 320);
+      prevDelta = 0;
+      setTimeout(() => { stepCooldown = false; }, STEP_COOLDOWN_MS);
       registerStep('датчик');
+      return;
     }
+
+    prevDelta = delta;
   }
 
   function handleOrientation(event) {
     if (typeof event.alpha === 'number') {
       userPos.heading = Math.round((360 - event.alpha) % 360);
+    }
+  }
+
+  async function toggleNavigation() {
+    const btn = document.getElementById('startNavBtn');
+    const txt = document.getElementById('startNavText');
+    const debugEl = document.getElementById('sensorDebug');
+
+    if (!isNavigating) {
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res !== 'granted') {
+            if (debugEl) debugEl.innerText = 'Датчик заблокирован — используй кнопку «+1 шаг»';
+            isNavigating = true;
+            btn.classList.add('active-nav');
+            txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+            return;
+          }
+        }
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          await DeviceOrientationEvent.requestPermission();
+        }
+      } catch (e) {
+        if (debugEl) debugEl.innerText = 'Датчики недоступны — используй «+1 шаг»';
+      }
+
+      lastMag = null;
+      prevDelta = 0;
+      window.addEventListener('devicemotion', handleMotion, { passive: true });
+      window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+      isNavigating = true;
+      btn.classList.add('active-nav');
+      txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+      if (debugEl) debugEl.innerText = 'Иди или нажимай «+1 шаг» для проверки маршрута';
+
+      clearTimeout(debugTimer);
+      debugTimer = setTimeout(() => {
+        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди или нажимай')) {
+          debugEl.innerText = 'Автодатчик молчит (браузер/устройство не отдаёт motion) — жми «+1 шаг»';
+        }
+      }, 2500);
+    } else {
+      isNavigating = false;
+      clearTimeout(debugTimer);
+      window.removeEventListener('devicemotion', handleMotion);
+      window.removeEventListener('deviceorientation', handleOrientation);
+      btn.classList.remove('active-nav');
+      txt.innerText = 'Начать маршрут';
+      if (debugEl) debugEl.innerText = `Остановлено • Всего шагов: ${userPos.steps}`;
     }
   }
 
