@@ -256,6 +256,18 @@
       white-space: nowrap;
     }
     .btn-step-plus:active { background: #e5e7eb; }
+    .btn-reroute {
+      width: 100%;
+      margin-top: 10px;
+      border: 1.5px solid #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .sensor-debug {
       text-align: center;
       font-size: 12px;
@@ -275,14 +287,46 @@
       cursor: pointer;
     }
 
-    /* Локация */
+    /* Локация / Пересчёт по фото таблички */
     .location-card {
       border: 1.5px solid #111827;
       border-radius: 16px;
       padding: 16px;
-      margin: 8px 0 16px;
+      margin: 8px 0 14px;
       background: #f9fafb;
     }
+    .photo-box {
+      border: 1.5px dashed #111827;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .photo-preview {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid #d1d5db;
+    }
+    .quick-rooms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip-btn {
+      border: 1.5px solid #111827;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:active { background: #e5e7eb; }
     .info-box {
       border: 1.5px solid #111827;
       border-radius: 14px;
@@ -336,7 +380,7 @@
         <span>НовГУ</span>
       </div>
     </div>
-    <button class="icon-btn" onclick="openScreen('start')" title="Моя точка">
+    <button class="icon-btn" onclick="openScreen('start')" title="Моя точка / Фото таблички">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
@@ -424,20 +468,50 @@
       <button class="btn-step-plus" type="button" onclick="registerStep('ручной')">+1 шаг</button>
     </div>
 
+    <button class="btn-reroute" type="button" onclick="openScreen('start')">
+      Сбился с маршрута? Сфоткать табличку рядом
+    </button>
+
     <div class="sensor-debug" id="sensorDebug">Шагомер выключен</div>
 
     <button class="lost-link" onclick="openScreen('start')">Выбрать другую точку старта</button>
   </div>
 
-  <!-- ЛОКАЦИЯ / ВЫБОР ТОЧКИ -->
+  <!-- ЛОКАЦИЯ / СБИЛСЯ С МАРШРУТА (ФОТО ТАБЛИЧКИ) -->
   <div class="screen" id="screen-start">
     <div class="location-card">
       <div style="font-size: 13px; color: #6b7280; margin-bottom: 6px;">Текущая точка старта:</div>
       <div style="font-size: 17px; font-weight: 700;" id="startScreenPoint">Вход (4 корпус)</div>
-      <div style="font-size: 13px; color: #4b5563; margin-top: 4px;">Корпус №4 • 1 этаж</div>
+      <div style="font-size: 13px; color: #4b5563; margin-top: 4px;" id="startScreenFloor">Корпус №4 • 1 этаж</div>
     </div>
 
-    <div style="font-weight: 700; margin-bottom: 8px;">Отметить своё местоположение:</div>
+    <div class="photo-box">
+      <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px;">Сфоткай номер аудитории рядом</div>
+      <div style="font-size: 12px; color: #6b7280; margin-bottom: 10px;">
+        На 2 этаже 4 корпуса: у лестницы на стене напротив — нечётные, на другой стене — чётные.
+      </div>
+
+      <input type="file" id="signPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleSignPhoto(event)">
+      <button class="btn-wireframe" type="button" onclick="document.getElementById('signPhotoInput').click()">
+        Сделать фото / выбрать кадр таблички
+      </button>
+
+      <div style="margin-top: 10px; display: flex; gap: 8px;">
+        <input type="text" id="roomSignInput" placeholder="Номер с таблички (например, 4206 или 4207)" style="flex:1; border:1.5px solid #d1d5db; border-radius:10px; padding:8px 10px; font-size:13px;">
+        <button class="btn-step-plus" type="button" onclick="applyRoomSign(document.getElementById('roomSignInput').value)">Перестроить</button>
+      </div>
+
+      <div class="quick-rooms">
+        <button class="chip-btn" type="button" onclick="applyRoomSign('4206')">4206 Конференц-зал</button>
+        <button class="chip-btn" type="button" onclick="applyRoomSign('4206а')">4206а Мехатроника АТС</button>
+        <button class="chip-btn" type="button" onclick="applyRoomSign('4207')">4207 Учебная ауд.</button>
+      </div>
+
+      <img id="signPhotoPreview" class="photo-preview" alt="Фото таблички">
+      <div id="photoStatus" style="font-size:12px; color:#1d4ed8; margin-top:8px; font-weight:600;"></div>
+    </div>
+
+    <div style="font-weight: 700; margin-bottom: 8px;">Или отметь ориентир вручную:</div>
     <div class="result-list" id="calibrateList"></div>
   </div>
 
@@ -449,9 +523,9 @@
       Входы открыты в корпусах: <b>№1, №2, №4</b>.
     </div>
     <div class="info-box">
-      <strong>Режим работы:</strong><br>
-      Пн, Ср: 9:00–18:00 • Вт, Чт: 14:00–18:00<br>
-      Пт: 9:00–17:00 • Сб, Вс: выходной
+      <strong>2 этаж • Корпус №4:</strong><br>
+      • Чётная сторона: <b>4206</b> (Конференц-зал), <b>4206а</b> (Учебная лаборатория «Мехатронные системы АТС»)<br>
+      • Нечётная сторона (напротив выхода с лестницы): <b>4207</b> (Учебная аудитория)
     </div>
     <div class="info-box">
       <strong>Ориентиры на 1 этаже:</strong><br>
@@ -486,15 +560,21 @@
 <script>
   const GRAPH_DATA = {
     nodes: {
-      entry_4:    { x: 115, y: 245, label: 'Вход (4 корпус)',    sub: 'Корпус №4 • 1 этаж',  category: 'service', align: 'center', dx: 0,   dy: 22 },
-      hall_4:     { x: 115, y: 175, label: 'Холл 4 корпуса',     sub: 'Корпус №4 • 1 этаж',  category: 'service', align: 'right',  dx: -14, dy: 4 },
-      stairs_2:   { x: 265, y: 175, label: 'Лестница на 2 этаж', sub: 'Корпус №4 • 1→2 эт.', category: 'room',    align: 'center', dx: 0,   dy: 22 },
-      wardrobe_4: { x: 115, y: 55,  label: 'Гардероб',           sub: 'Корпус №4 • 1 этаж',  category: 'service', align: 'center', dx: 0,   dy: -14 }
+      entry_4:    { x: 95,  y: 255, label: 'Вход (4 корпус)',    sub: 'Корпус №4 • 1 этаж',   category: 'service', align: 'center', dx: 0,   dy: 20 },
+      hall_4:     { x: 95,  y: 195, label: 'Холл 4 корпуса',     sub: 'Корпус №4 • 1 этаж',   category: 'service', align: 'right',  dx: -12, dy: 4 },
+      wardrobe_4: { x: 95,  y: 60,  label: 'Гардероб',           sub: 'Корпус №4 • 1 этаж',   category: 'service', align: 'center', dx: 0,   dy: -14 },
+      stairs_2:   { x: 205, y: 195, label: 'Лестница на 2 этаж', sub: 'Корпус №4 • 1→2 эт.',  category: 'room',    align: 'center', dx: 0,   dy: 20 },
+      aud_4207:   { x: 205, y: 120, label: 'Ауд. 4207',          sub: 'Корпус №4 • 2 эт. (нечёт.)', category: 'room', align: 'center', dx: 0, dy: -12 },
+      aud_4206:   { x: 315, y: 120, label: '4206 Конференц-зал', sub: 'Корпус №4 • 2 эт. (чёт.)',   category: 'room', align: 'center', dx: 0, dy: -12 },
+      aud_4206a:  { x: 315, y: 195, label: 'Ауд. 4206а (АТС)',   sub: 'Корпус №4 • 2 эт. (чёт.)',   category: 'room', align: 'center', dx: 0, dy: 20 }
     },
     edges: [
-      { from: 'entry_4', to: 'hall_4',     steps: 10, hint: 'Пройдите прямо от входа' },
-      { from: 'hall_4',  to: 'stairs_2',   steps: 10, hint: 'Поверните вправо' },
-      { from: 'hall_4',  to: 'wardrobe_4', steps: 30, hint: 'Идите прямо по коридору' }
+      { from: 'entry_4',  to: 'hall_4',     steps: 10, hint: 'Пройдите прямо от входа' },
+      { from: 'hall_4',   to: 'wardrobe_4', steps: 30, hint: 'Идите прямо по коридору' },
+      { from: 'hall_4',   to: 'stairs_2',   steps: 10, hint: 'Поверните вправо' },
+      { from: 'stairs_2', to: 'aud_4207',   steps: 8,  hint: 'Напротив лестницы (нечётная сторона)' },
+      { from: 'stairs_2', to: 'aud_4206a',  steps: 10, hint: 'Пройдите к чётной стене на 2 этаже' },
+      { from: 'aud_4206a',to: 'aud_4206',   steps: 6,  hint: 'Пройдите вдоль чётной стены' }
     ]
   };
 
@@ -502,7 +582,7 @@
   let currentPath = [];
   let currentSegmentIndex = 0;
   let isNavigating = false;
-  let userPos = { x: 115, y: 245, heading: 0, steps: 0 };
+  let userPos = { x: 95, y: 255, heading: 0, steps: 0 };
 
   const startSelect = document.getElementById('startRoom');
   const targetSelect = document.getElementById('targetRoom');
@@ -530,7 +610,7 @@
       const titles = {
         list: customTitle || 'Результаты поиска',
         route: 'Маршрут',
-        start: 'Выбор точки',
+        start: 'Корректировка точки',
         info: 'Информация'
       };
       topbarLeft.innerHTML = `
@@ -595,7 +675,9 @@
   function renderCalibrateList() {
     const container = document.getElementById('calibrateList');
     container.innerHTML = '';
-    document.getElementById('startScreenPoint').innerText = GRAPH_DATA.nodes[startSelect.value].label;
+    const curNode = GRAPH_DATA.nodes[startSelect.value];
+    document.getElementById('startScreenPoint').innerText = curNode.label;
+    document.getElementById('startScreenFloor').innerText = curNode.sub;
 
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       const btn = document.createElement('button');
@@ -622,6 +704,61 @@
     });
   }
 
+  function handleSignPhoto(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const preview = document.getElementById('signPhotoPreview');
+    const statusEl = document.getElementById('photoStatus');
+    const url = URL.createObjectURL(file);
+    preview.src = url;
+    preview.style.display = 'block';
+
+    // Пробуем вытащить номер аудитории из имени файла (если например называется 4206.jpg или 4207.jpg)
+    const matchInName = file.name.match(/4206\s*а|4206a|4206|4207/i);
+    if (matchInName) {
+      statusEl.innerText = `Найдена табличка ${matchInName[0].toUpperCase()} — перестраиваю маршрут...`;
+      applyRoomSign(matchInName[0]);
+    } else {
+      statusEl.innerText = 'Фото загружено. Подтверди или введи номер с таблички (например, 4206 или 4207)';
+    }
+  }
+
+  function applyRoomSign(rawValue) {
+    const cleaned = (rawValue || '').trim().toLowerCase().replace(/\s+/g, '');
+    const statusEl = document.getElementById('photoStatus');
+    let matchedNodeId = null;
+
+    if (cleaned.includes('4206а') || cleaned.includes('4206a')) {
+      matchedNodeId = 'aud_4206a';
+    } else if (cleaned.includes('4206')) {
+      matchedNodeId = 'aud_4206';
+    } else if (cleaned.includes('4207')) {
+      matchedNodeId = 'aud_4207';
+    } else {
+      const numMatch = cleaned.match(/\d{4}/);
+      if (numMatch) {
+        const num = parseInt(numMatch[0], 10);
+        if (num >= 4200 && num < 4300) {
+          matchedNodeId = (num % 2 === 0) ? 'aud_4206' : 'aud_4207';
+        }
+      }
+    }
+
+    if (!matchedNodeId) {
+      if (statusEl) statusEl.innerText = 'Не удалось определить аудиторию — выбери 4206, 4206а или 4207';
+      return;
+    }
+
+    startSelect.value = matchedNodeId;
+    resetUserToNode(matchedNodeId);
+    updateStartBadge();
+    if (statusEl) {
+      statusEl.innerText = `Позиция обновлена: ${GRAPH_DATA.nodes[matchedNodeId].label}`;
+    }
+    openScreen('route');
+  }
+
   function initApp() {
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       startSelect.add(new Option(`Откуда: ${node.label}`, id));
@@ -633,7 +770,7 @@
     const toParam = params.get('to');
 
     startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_4';
-    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'wardrobe_4';
+    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'aud_4206';
     resetUserToNode(startSelect.value);
     updateStartBadge();
 
@@ -645,10 +782,12 @@
   }
 
   function updateStartBadge() {
-    const label = GRAPH_DATA.nodes[startSelect.value].label;
-    document.getElementById('currentStartBadge').innerText = `Вы здесь: ${label}`;
+    const node = GRAPH_DATA.nodes[startSelect.value];
+    document.getElementById('currentStartBadge').innerText = `Вы здесь: ${node.label}`;
     const startPointEl = document.getElementById('startScreenPoint');
-    if (startPointEl) startPointEl.innerText = label;
+    const startFloorEl = document.getElementById('startScreenFloor');
+    if (startPointEl) startPointEl.innerText = node.label;
+    if (startFloorEl) startFloorEl.innerText = node.sub;
   }
 
   function resetUserToNode(nodeId) {
@@ -777,13 +916,14 @@
   function drawMap() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Контуры помещений 1 и 2 этажей
     ctx.fillStyle = '#eef2f6';
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1.5;
-    ctx.fillRect(28, 30, 62, 110);   ctx.strokeRect(28, 30, 62, 110);
-    ctx.fillRect(142, 30, 195, 115); ctx.strokeRect(142, 30, 195, 115);
-    ctx.fillRect(28, 205, 62, 65);   ctx.strokeRect(28, 205, 62, 65);
-    ctx.fillRect(142, 205, 195, 65); ctx.strokeRect(142, 205, 195, 65);
+    ctx.fillRect(22, 28, 52, 120);   ctx.strokeRect(22, 28, 52, 120);
+    ctx.fillRect(125, 28, 235, 68);  ctx.strokeRect(125, 28, 235, 68);
+    ctx.fillRect(22, 218, 52, 55);   ctx.strokeRect(22, 218, 52, 55);
+    ctx.fillRect(125, 218, 235, 55); ctx.strokeRect(125, 218, 235, 55);
 
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -791,7 +931,7 @@
       const n1 = GRAPH_DATA.nodes[edge.from];
       const n2 = GRAPH_DATA.nodes[edge.to];
       ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 22;
+      ctx.lineWidth = 18;
       ctx.beginPath();
       ctx.moveTo(n1.x, n1.y);
       ctx.lineTo(n2.x, n2.y);
@@ -843,7 +983,7 @@
         ctx.fill();
       }
 
-      ctx.font = (isStart || isTarget) ? 'bold 12px sans-serif' : '11px sans-serif';
+      ctx.font = (isStart || isTarget) ? 'bold 11px sans-serif' : '10.5px sans-serif';
       ctx.textAlign = node.align || 'center';
       const tx = node.x + (node.dx || 0);
       const ty = node.y + (node.dy || 0);
@@ -856,6 +996,7 @@
       ctx.fillText(node.label, tx, ty);
     });
 
+    // Маркер пользователя строго на текущем отрезке
     ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
     ctx.beginPath();
     ctx.arc(userPos.x, userPos.y, 13, 0, Math.PI * 2);
@@ -870,13 +1011,45 @@
     ctx.stroke();
   }
 
-  const STEP_THRESHOLD = 1.85;
-  const STEP_COOLDOWN_MS = 400;
+  // Шагомер с защитой от тряски рукой:
+  // 1) более высокий порог (3.2),
+  // 2) отсев хаотичной тряски (слишком сильный рывок > 14 или слишком частые удары < 380 мс),
+  // 3) подтверждение ритма ходьбы (первый кандидат запоминается, со второго ритмичного шага счёт идёт).
+  const STEP_THRESHOLD = 3.2;
+  const MAX_SHAKE_DELTA = 14.0;
+  const MIN_STEP_INTERVAL_MS = 380;
+  const MAX_STEP_INTERVAL_MS = 1600;
   const STEP_MOVE_PX = 3.5;
 
   let lastMag = null;
-  let stepCooldown = false;
+  let lastStepTime = 0;
+  let pendingCandidateTime = 0;
   let debugTimer = null;
+
+  function moveMarkerAlongPath() {
+    if (currentPath.length <= 1 || currentSegmentIndex >= currentPath.length - 1) return;
+
+    let remainingMove = STEP_MOVE_PX;
+    while (remainingMove > 0 && currentSegmentIndex < currentPath.length - 1) {
+      const nextNodeId = currentPath[currentSegmentIndex + 1];
+      const nextNode = GRAPH_DATA.nodes[nextNodeId];
+      const dx = nextNode.x - userPos.x;
+      const dy = nextNode.y - userPos.y;
+      const distToNext = Math.hypot(dx, dy);
+
+      // Двигаемся строго вдоль оси текущего отрезка, не срезая к следующей вершине по диагонали
+      if (distToNext <= remainingMove) {
+        userPos.x = nextNode.x;
+        userPos.y = nextNode.y;
+        remainingMove -= distToNext;
+        currentSegmentIndex++;
+      } else {
+        userPos.x += (dx / distToNext) * remainingMove;
+        userPos.y += (dy / distToNext) * remainingMove;
+        remainingMove = 0;
+      }
+    }
+  }
 
   function registerStep(sourceLabel) {
     if (!isNavigating) {
@@ -884,29 +1057,7 @@
       document.getElementById('startNavBtn').classList.add('active-nav');
     }
     userPos.steps++;
-
-    if (currentPath.length > 1 && currentSegmentIndex < currentPath.length - 1) {
-      let remainingMove = STEP_MOVE_PX;
-
-      while (remainingMove > 0 && currentSegmentIndex < currentPath.length - 1) {
-        const nextNodeId = currentPath[currentSegmentIndex + 1];
-        const nextNode = GRAPH_DATA.nodes[nextNodeId];
-        const dx = nextNode.x - userPos.x;
-        const dy = nextNode.y - userPos.y;
-        const distToNext = Math.hypot(dx, dy);
-
-        if (distToNext <= remainingMove) {
-          userPos.x = nextNode.x;
-          userPos.y = nextNode.y;
-          remainingMove -= distToNext;
-          currentSegmentIndex++;
-        } else {
-          userPos.x += (dx / distToNext) * remainingMove;
-          userPos.y += (dy / distToNext) * remainingMove;
-          remainingMove = 0;
-        }
-      }
-    }
+    moveMarkerAlongPath();
 
     document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
     const debugEl = document.getElementById('sensorDebug');
@@ -931,17 +1082,43 @@
     }
 
     const delta = Math.abs(mag - lastMag);
-    lastMag = lastMag * 0.7 + mag * 0.3;
+    lastMag = lastMag * 0.75 + mag * 0.25;
+    const now = Date.now();
 
     const debugEl = document.getElementById('sensorDebug');
-    if (debugEl && !stepCooldown) {
-      debugEl.innerText = `Датчик активен • Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
+    if (debugEl) {
+      debugEl.innerText = `Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
     }
 
-    if (!stepCooldown && delta >= STEP_THRESHOLD) {
-      stepCooldown = true;
-      setTimeout(() => { stepCooldown = false; }, STEP_COOLDOWN_MS);
-      registerStep('датчик');
+    // Резкая тряска рукой даёт слишком большой скачок — игнорируем
+    if (delta > MAX_SHAKE_DELTA) {
+      pendingCandidateTime = 0;
+      if (debugEl) debugEl.innerText = `Тряска рукой отфильтрована • Шагов: ${userPos.steps}`;
+      return;
+    }
+
+    if (delta >= STEP_THRESHOLD) {
+      if (lastStepTime > 0 && (now - lastStepTime) < MIN_STEP_INTERVAL_MS) {
+        return; // слишком часто для обычного шага
+      }
+
+      if (lastStepTime === 0 || (now - lastStepTime) > MAX_STEP_INTERVAL_MS) {
+        // Первый шаг после паузы — ждём подтверждения ритма ходьбы
+        if (pendingCandidateTime === 0 || (now - pendingCandidateTime) < MIN_STEP_INTERVAL_MS) {
+          pendingCandidateTime = now;
+          return;
+        }
+        if ((now - pendingCandidateTime) <= MAX_STEP_INTERVAL_MS) {
+          lastStepTime = now;
+          pendingCandidateTime = 0;
+          registerStep('ходьба');
+        } else {
+          pendingCandidateTime = now;
+        }
+      } else {
+        lastStepTime = now;
+        registerStep('ходьба');
+      }
     }
   }
 
@@ -979,18 +1156,20 @@
 
       resetUserToNode(startSelect.value);
       lastMag = null;
+      lastStepTime = 0;
+      pendingCandidateTime = 0;
       window.addEventListener('devicemotion', handleMotion, { passive: true });
       window.addEventListener('deviceorientation', handleOrientation, { passive: true });
       isNavigating = true;
       btn.classList.add('active-nav');
       txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
-      if (debugEl) debugEl.innerText = 'Иди или нажимай «+1 шаг» для проверки маршрута';
+      if (debugEl) debugEl.innerText = 'Иди ровно по коридору или жми «+1 шаг»';
       drawMap();
 
       clearTimeout(debugTimer);
       debugTimer = setTimeout(() => {
-        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди или нажимай')) {
-          debugEl.innerText = 'Автодатчик молчит (браузер/устройство не отдаёт motion) — жми «+1 шаг»';
+        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди ровно по коридору')) {
+          debugEl.innerText = 'Автодатчик молчит (браузер не отдаёт motion) — жми «+1 шаг»';
         }
       }, 2500);
     } else {
