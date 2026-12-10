@@ -219,6 +219,11 @@
       font-weight: 700;
       flex-shrink: 0;
     }
+    .nav-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
     .btn-wireframe {
       width: 100%;
       border: 1.5px solid #111827;
@@ -226,7 +231,7 @@
       color: #111827;
       border-radius: 999px;
       padding: 12px 16px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -239,6 +244,18 @@
       border-color: #2563eb;
       color: #fff;
     }
+    .btn-step-plus {
+      border: 1.5px solid #111827;
+      background: #f3f4f6;
+      color: #111827;
+      border-radius: 999px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-step-plus:active { background: #e5e7eb; }
     .sensor-debug {
       text-align: center;
       font-size: 12px;
@@ -258,13 +275,13 @@
       cursor: pointer;
     }
 
-    /* Старт / Локация */
-    .qr-card {
+    /* Локация */
+    .location-card {
       border: 1.5px solid #111827;
       border-radius: 16px;
-      padding: 18px;
-      text-align: center;
+      padding: 16px;
       margin: 8px 0 16px;
+      background: #f9fafb;
     }
     .info-box {
       border: 1.5px solid #111827;
@@ -319,7 +336,7 @@
         <span>НовГУ</span>
       </div>
     </div>
-    <button class="icon-btn" onclick="openScreen('start')" title="Моя точка / QR">
+    <button class="icon-btn" onclick="openScreen('start')" title="Моя точка">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
@@ -397,38 +414,30 @@
 
     <ul class="steps-wireframe" id="routeInstructions"></ul>
 
-    <button class="btn-wireframe" id="startNavBtn" onclick="toggleNavigation()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-      </svg>
-      <span id="startNavText">Начать маршрут</span>
-    </button>
+    <div class="nav-actions">
+      <button class="btn-wireframe" id="startNavBtn" onclick="toggleNavigation()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+        </svg>
+        <span id="startNavText">Начать маршрут</span>
+      </button>
+      <button class="btn-step-plus" type="button" onclick="registerStep('ручной')">+1 шаг</button>
+    </div>
 
     <div class="sensor-debug" id="sensorDebug">Шагомер выключен</div>
 
-    <button class="lost-link" onclick="openScreen('start')">Я не здесь / Сбросить точку по табличке</button>
+    <button class="lost-link" onclick="openScreen('start')">Выбрать другую точку старта</button>
   </div>
 
-  <!-- СТАРТ / ЛОКАЦИЯ -->
+  <!-- ЛОКАЦИЯ / ВЫБОР ТОЧКИ -->
   <div class="screen" id="screen-start">
-    <div class="qr-card">
-      <div style="font-size: 15px; color: #4b5563; margin-bottom: 10px;">Вы находитесь:</div>
-      <div class="location-pill" style="margin-bottom: 12px; font-size: 15px; font-weight: 700;">
-        Корпус №4 • 1 этаж
-      </div>
-      <div style="margin: 6px auto 10px;">
-        <svg width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="#111827" stroke-width="3">
-          <path d="M4 14V4h10M50 4h10v10M60 50v10H50M14 60H4V50"/>
-          <rect x="14" y="14" width="12" height="12"/>
-          <rect x="38" y="14" width="12" height="12"/>
-          <rect x="14" y="38" width="12" height="12"/>
-          <path d="M38 38h6v6h-6zM46 44h4v6h-4zM32 24v16"/>
-        </svg>
-      </div>
-      <div style="font-size: 13px; color: #6b7280;">Отсканируйте QR-код на табличке<br>или выберите ориентир ниже:</div>
+    <div class="location-card">
+      <div style="font-size: 13px; color: #6b7280; margin-bottom: 6px;">Текущая точка старта:</div>
+      <div style="font-size: 17px; font-weight: 700;" id="startScreenPoint">Вход (4 корпус)</div>
+      <div style="font-size: 13px; color: #4b5563; margin-top: 4px;">Корпус №4 • 1 этаж</div>
     </div>
 
-    <div style="font-weight: 700; margin-bottom: 8px;">Уточнить моё местоположение:</div>
+    <div style="font-weight: 700; margin-bottom: 8px;">Отметить своё местоположение:</div>
     <div class="result-list" id="calibrateList"></div>
   </div>
 
@@ -520,7 +529,7 @@
       const titles = {
         list: customTitle || 'Результаты поиска',
         route: 'Маршрут',
-        start: 'Старт / Локация',
+        start: 'Выбор точки',
         info: 'Информация'
       };
       topbarLeft.innerHTML = `
@@ -585,6 +594,8 @@
   function renderCalibrateList() {
     const container = document.getElementById('calibrateList');
     container.innerHTML = '';
+    document.getElementById('startScreenPoint').innerText = GRAPH_DATA.nodes[startSelect.value].label;
+
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       const btn = document.createElement('button');
       btn.className = 'result-item';
@@ -635,6 +646,8 @@
   function updateStartBadge() {
     const label = GRAPH_DATA.nodes[startSelect.value].label;
     document.getElementById('currentStartBadge').innerText = `Вы здесь: ${label}`;
+    const startPointEl = document.getElementById('startScreenPoint');
+    if (startPointEl) startPointEl.innerText = label;
   }
 
   function resetUserToNode(nodeId) {
@@ -858,6 +871,35 @@
   let stepCooldown = false;
   let debugTimer = null;
 
+  function registerStep(sourceLabel) {
+    if (!isNavigating) {
+      isNavigating = true;
+      document.getElementById('startNavBtn').classList.add('active-nav');
+    }
+    userPos.steps++;
+
+    // Двигаем маркер вдоль активного маршрута, если он построен
+    if (currentPath.length > 1) {
+      const targetId = currentPath[currentPath.length - 1];
+      const goal = GRAPH_DATA.nodes[targetId];
+      const dx = goal.x - userPos.x;
+      const dy = goal.y - userPos.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 4) {
+        const stepPx = 4.5;
+        userPos.x += (dx / dist) * Math.min(stepPx, dist);
+        userPos.y += (dy / dist) * Math.min(stepPx, dist);
+      }
+    }
+
+    document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+    const debugEl = document.getElementById('sensorDebug');
+    if (debugEl) {
+      debugEl.innerText = `Шагов пройдено: ${userPos.steps} (${sourceLabel})`;
+    }
+    drawMap();
+  }
+
   function handleMotion(event) {
     if (!isNavigating) return;
     const acc = event.accelerationIncludingGravity || event.acceleration;
@@ -870,27 +912,17 @@
     }
 
     const delta = Math.abs(mag - lastMag);
-    lastMag = lastMag * 0.6 + mag * 0.4;
+    lastMag = lastMag * 0.65 + mag * 0.35;
 
     const debugEl = document.getElementById('sensorDebug');
     if (debugEl && !stepCooldown) {
       debugEl.innerText = `Датчик активен • Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
     }
 
-    if (delta > 1.4 && !stepCooldown) {
-      userPos.steps++;
+    if (delta > 1.25 && !stepCooldown) {
       stepCooldown = true;
       setTimeout(() => { stepCooldown = false; }, 320);
-
-      const rad = (userPos.heading * Math.PI) / 180;
-      userPos.x = Math.max(20, Math.min(canvas.width - 20, userPos.x + Math.sin(rad) * 5));
-      userPos.y = Math.max(20, Math.min(canvas.height - 20, userPos.y - Math.cos(rad) * 5));
-
-      document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
-      if (debugEl) {
-        debugEl.innerText = `Засчитан шаг №${userPos.steps} • Азимут: ${userPos.heading}°`;
-      }
-      drawMap();
+      registerStep('датчик');
     }
   }
 
@@ -910,7 +942,10 @@
         if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
           const res = await DeviceMotionEvent.requestPermission();
           if (res !== 'granted') {
-            if (debugEl) debugEl.innerText = 'Доступ к датчикам движения не разрешён';
+            if (debugEl) debugEl.innerText = 'Датчик заблокирован — используй кнопку «+1 шаг»';
+            isNavigating = true;
+            btn.classList.add('active-nav');
+            txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
             return;
           }
         }
@@ -918,7 +953,7 @@
           await DeviceOrientationEvent.requestPermission();
         }
       } catch (e) {
-        if (debugEl) debugEl.innerText = 'Ошибка запроса датчиков: ' + e.message;
+        if (debugEl) debugEl.innerText = 'Датчики недоступны — используй «+1 шаг»';
       }
 
       lastMag = null;
@@ -926,13 +961,13 @@
       window.addEventListener('deviceorientation', handleOrientation, { passive: true });
       isNavigating = true;
       btn.classList.add('active-nav');
-      txt.innerText = 'В пути: 0 шагов (Стоп)';
-      if (debugEl) debugEl.innerText = 'Ожидание сигнала акселерометра... пройдитесь пару шагов';
+      txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+      if (debugEl) debugEl.innerText = 'Иди или нажимай «+1 шаг» для проверки маршрута';
 
       clearTimeout(debugTimer);
       debugTimer = setTimeout(() => {
-        if (isNavigating && debugEl && debugEl.innerText.startsWith('Ожидание сигнала')) {
-          debugEl.innerText = 'Сигнал не пришёл — проверьте доступ к датчикам движения в браузере';
+        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди или нажимай')) {
+          debugEl.innerText = 'Автодатчик молчит (браузер/устройство не отдаёт motion) — жми «+1 шаг»';
         }
       }, 2500);
     } else {
