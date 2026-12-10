@@ -3,154 +3,621 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>СтудНавигатор НовГУ — MVP</title>
+  <title>СтудНавигатор НовГУ</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 16px;
-      background: #f4f6f9;
-      color: #1f2937;
+      padding: 0;
+      background: #e5e7eb;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
-    .container { max-width: 440px; margin: 0 auto; }
-    h3 { margin: 0 0 12px; font-size: 20px; }
-    .card {
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    /* Шапка */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid #f3f4f6;
       background: #fff;
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 2px 6px;
+      color: #111827;
+      line-height: 1;
+    }
+    .brand-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+    .screen-title { font-weight: 700; font-size: 18px; margin: 0; }
+    .icon-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: #111827;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Контентная область */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 16px 18px 84px;
+      overflow-y: auto;
+    }
+    .screen.active { display: block; }
+
+    /* Плашка текущей локации */
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    /* Экран 2: Главный */
+    .hero-title {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 4px 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1.5px solid #111827;
+      border-radius: 999px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      font-size: 16px;
+      width: 100%;
+      background: transparent;
+    }
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
       margin-bottom: 12px;
     }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
-    select, button {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
-      border-radius: 8px;
-      border: 1px solid #d1d5db;
+    .tile-card {
+      border: 1.5px solid #111827;
+      border-radius: 16px;
+      padding: 18px 12px;
       background: #fff;
-    }
-    button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       cursor: pointer;
-      font-weight: 600;
-      border: none;
-      margin-top: 6px;
+      transition: background 0.15s;
     }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-secondary { background: #e5e7eb; color: #111827; }
-    canvas {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
+    .tile-card:active { background: #f3f4f6; }
+    .tile-card.full { grid-column: span 2; padding: 16px 12px; }
+    .tile-label { font-size: 14px; font-weight: 600; color: #111827; }
+
+    /* Экран 3: Результаты поиска */
+    .result-list { display: flex; flex-direction: column; }
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 4px;
+      border-bottom: 1px solid #d1d5db;
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      text-align: left;
       width: 100%;
-      display: block;
     }
-    .steps-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
+    .result-item:active { background: #f9fafb; }
+    .result-left { display: flex; align-items: center; gap: 14px; }
+    .result-title { font-size: 16px; font-weight: 600; color: #111827; }
+    .result-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .result-arrow { font-size: 18px; color: #4b5563; font-weight: 600; }
+
+    /* Экран 4: Маршрут */
+    .route-selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mini-select {
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #f9fafb;
+      font-weight: 600;
+      width: 100%;
+    }
+    .map-box {
+      border: 1.5px solid #111827;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f8fafc;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    canvas { width: 100%; display: block; }
+    .distance-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+    .steps-wireframe {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .steps-wireframe li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.35;
     }
-    .steps-list li { margin-bottom: 4px; }
-    .status {
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #111827;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .btn-wireframe {
+      width: 100%;
+      border: 1.5px solid #111827;
+      background: #fff;
+      color: #111827;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-wireframe.active-nav {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .lost-link {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
       font-size: 13px;
       color: #4b5563;
-      background: #f3f4f6;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-top: 8px;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      width: 100%;
+      cursor: pointer;
     }
-    .badge {
-      display: inline-block;
-      background: #dcfce7;
-      color: #166534;
-      font-size: 12px;
+
+    /* Экран 1 / 6: Старт / Если потерялся */
+    .qr-card {
+      border: 1.5px solid #111827;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin: 8px 0 16px;
+    }
+    .info-box {
+      border: 1.5px solid #111827;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Нижняя навигация (как на слайде) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-top: 1.5px solid #111827;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 10px;
+      z-index: 20;
+    }
+    .nav-tab {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
       font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 2px 14px;
     }
+    .nav-tab.active { color: #111827; }
+    .nav-tab svg { stroke-width: 2; }
   </style>
 </head>
 <body>
-<div class="container">
-  <h3>СтудНавигатор НовГУ</h3>
 
-  <div class="card">
-    <div class="badge" id="locationBadge">Б. С.-Петербургская, 41 • 4 корпус • 1 этаж</div>
-
-    <div class="field">
-      <label for="startRoom">Откуда (или табличка рядом):</label>
-      <select id="startRoom"></select>
+<div class="phone-frame">
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-left" id="topbarLeft">
+      <div class="brand-logo">
+        <!-- Иконка арки с колоннами НовГУ -->
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
+          <path d="M3 10L12 4L21 10"/>
+          <path d="M4 10H20V20H4V10Z"/>
+          <path d="M8 10V20M12 10V20M16 10V20"/>
+        </svg>
+        <span>НовГУ</span>
+      </div>
     </div>
-
-    <div class="field">
-      <label for="targetRoom">Куда идем:</label>
-      <select id="targetRoom"></select>
-    </div>
-
-    <button class="btn-primary" id="calibrateBtn">Я сейчас у выбранной точки старта</button>
-    <button class="btn-secondary" id="startSensorsBtn">Включить шагомер / компас (тест)</button>
+    <button class="icon-btn" onclick="openScreen('start')" title="Моя точка / QR">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
   </div>
 
-  <div class="card">
-    <canvas id="mapCanvas" width="360" height="320"></canvas>
-    <div class="status" id="statusLog">Выберите точки «Откуда» и «Куда» для построения маршрута.</div>
+  <!-- ЭКРАН 2: ГЛАВНЫЙ ЭКРАН ("Куда ищем?") -->
+  <div class="screen active" id="screen-home">
+    <div class="location-pill" onclick="openScreen('start')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>
+      </svg>
+      <span id="currentStartBadge">Вы здесь: Вход (4 корпус)</span>
+    </div>
+
+    <div class="hero-title">Куда<br>ищем?</div>
+
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2">
+        <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+      <input type="text" id="homeSearchInput" placeholder="Поиск аудитории или службы..." oninput="handleSearchInput(this.value)">
+    </div>
+
+    <div class="tiles-grid">
+      <button class="tile-card" onclick="openCategory('room')">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
+          <rect x="6" y="3" width="12" height="18" rx="1"/>
+          <circle cx="15" cy="12" r="1"/>
+        </svg>
+        <span class="tile-label">Аудитории</span>
+      </button>
+
+      <button class="tile-card" onclick="openCategory('service')">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
+          <rect x="3" y="7" width="18" height="13" rx="2"/>
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <span class="tile-label">Службы</span>
+      </button>
+
+      <button class="tile-card full" onclick="openScreen('info')">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#111827">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="11" x2="12" y2="16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="12" cy="7.5" r="1.2" fill="#fff"/>
+        </svg>
+        <span class="tile-label">Информация</span>
+      </button>
+    </div>
   </div>
 
-  <div class="card">
-    <strong>Пошаговый маршрут:</strong>
-    <ol class="steps-list" id="routeInstructions"></ol>
+  <!-- ЭКРАН 3: РЕЗУЛЬТАТЫ ПОИСКА -->
+  <div class="screen" id="screen-list">
+    <div class="search-box" style="margin-bottom: 8px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+      <input type="text" id="listSearchInput" placeholder="Фильтр по названию..." oninput="renderPlaceList(currentCategoryFilter, this.value)">
+    </div>
+    <div class="result-list" id="placeListContainer"></div>
+  </div>
+
+  <!-- ЭКРАН 4: МАРШРУТ -->
+  <div class="screen" id="screen-route">
+    <div class="route-selectors">
+      <select class="mini-select" id="startRoom" onchange="onRouteSelectChange()"></select>
+      <select class="mini-select" id="targetRoom" onchange="onRouteSelectChange()"></select>
+    </div>
+
+    <div class="map-box">
+      <div class="distance-badge" id="routeSummary">~40 шагов • ~26 сек.</div>
+      <canvas id="mapCanvas" width="380" height="295"></canvas>
+    </div>
+
+    <ul class="steps-wireframe" id="routeInstructions"></ul>
+
+    <button class="btn-wireframe" id="startNavBtn" onclick="toggleNavigation()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+      </svg>
+      <span id="startNavText">Начать маршрут</span>
+    </button>
+
+    <button class="lost-link" onclick="openScreen('start')">Я не здесь / Сбросить точку по табличке</button>
+  </div>
+
+  <!-- ЭКРАН 1 / 6: СТАРТ / ЕСЛИ ПОТЕРЯЛСЯ (Калибровка точки) -->
+  <div class="screen" id="screen-start">
+    <div class="qr-card">
+      <div style="font-size: 15px; color: #4b5563; margin-bottom: 10px;">Вы находитесь:</div>
+      <div class="location-pill" style="margin-bottom: 12px; font-size: 15px; font-weight: 700;">
+        Корпус №4 • 1 этаж
+      </div>
+      <!-- Схематичный QR-код со слайда -->
+      <div style="margin: 6px auto 10px;">
+        <svg width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="#111827" stroke-width="3">
+          <path d="M4 14V4h10M50 4h10v10M60 50v10H50M14 60H4V50"/>
+          <rect x="14" y="14" width="12" height="12"/>
+          <rect x="38" y="14" width="12" height="12"/>
+          <rect x="14" y="38" width="12" height="12"/>
+          <path d="M38 38h6v6h-6zM46 44h4v6h-4zM32 24v16"/>
+        </svg>
+      </div>
+      <div style="font-size: 13px; color: #6b7280;">Отсканируйте QR-код на табличке<br>или выберите ориентир ниже:</div>
+    </div>
+
+    <div style="font-weight: 700; margin-bottom: 8px;">Уточнить моё местоположение:</div>
+    <div class="result-list" id="calibrateList"></div>
+  </div>
+
+  <!-- ЭКРАН 5: ИНФОРМАЦИЯ -->
+  <div class="screen" id="screen-info">
+    <div class="info-box">
+      <strong>Главный корпус НовГУ (Политехнический институт)</strong><br>
+      Адрес: ул. Большая Санкт-Петербургская, д. 41<br>
+      Входы открыты в корпусах: <b>№1, №2, №4</b>.
+    </div>
+    <div class="info-box">
+      <strong>Режим работы:</strong><br>
+      Пн, Ср: 9:00–18:00 • Вт, Чт: 14:00–18:00<br>
+      Пт: 9:00–17:00 • Сб, Вс: выходной
+    </div>
+    <div class="info-box">
+      <strong>Ориентиры на 1 этаже:</strong><br>
+      • Корпус 4: вход, холл, гардероб, лестница на 2 этаж<br>
+      • Рядом: поточные аудитории 1 и 2 (1 этаж), столовая (корпус 6), спортзал (корпус 1).
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ (Главная / Карта / Настройки) -->
+  <div class="bottom-nav">
+    <button class="nav-tab active" id="tab-home" onclick="openScreen('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+      </svg>
+      <span>Главная</span>
+    </button>
+    <button class="nav-tab" id="tab-route" onclick="openScreen('route')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>
+      </svg>
+      <span>Карта</span>
+    </button>
+    <button class="nav-tab" id="tab-start" onclick="openScreen('start')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Локация</span>
+    </button>
   </div>
 </div>
 
 <script>
   // =========================================================
-  // 1. ДАННЫЕ КАРТЫ (реальные замеры: 4 корпус, 1 этаж)
+  // 1. ГРАФ 4 КОРПУСА (реальные замеры)
   // =========================================================
   const GRAPH_DATA = {
-    building: 'Корпус №4',
-    floor: 1,
     nodes: {
-      entry_4:    { x: 110, y: 275, label: 'Вход (4 корп.)',   type: 'entry',    align: 'center' },
-      hall_4:     { x: 110, y: 195, label: 'Холл',             type: 'junction', align: 'right' },
-      stairs_2:   { x: 245, y: 195, label: 'Лестница (2 эт.)', type: 'stairs',   align: 'center' },
-      wardrobe_4: { x: 110, y: 65,  label: 'Гардероб',         type: 'service',  align: 'center' }
+      entry_4:    { x: 115, y: 245, label: 'Вход (4 корпус)',   sub: 'Корпус №4 • 1 этаж', category: 'service', align: 'center', dx: 0,   dy: 22 },
+      hall_4:     { x: 115, y: 175, label: 'Холл 4 корпуса',    sub: 'Корпус №4 • 1 этаж', category: 'service', align: 'right',  dx: -14, dy: 4 },
+      stairs_2:   { x: 265, y: 175, label: 'Лестница на 2 этаж',sub: 'Корпус №4 • 1→2 эт.',category: 'room',    align: 'center', dx: 0,   dy: 22 },
+      wardrobe_4: { x: 115, y: 55,  label: 'Гардероб',          sub: 'Корпус №4 • 1 этаж', category: 'service', align: 'center', dx: 0,   dy: -14 }
     },
-    // Рёбра графа: from, to, steps (шаги), hint (подсказка направления)
     edges: [
-      { from: 'entry_4', to: 'hall_4',     steps: 10, hint: 'идите прямо от входа' },
-      { from: 'hall_4',  to: 'stairs_2',   steps: 10, hint: 'поверните вправо' },
-      { from: 'hall_4',  to: 'wardrobe_4', steps: 30, hint: 'идите прямо по коридору' }
+      { from: 'entry_4', to: 'hall_4',     steps: 10, hint: 'Пройдите прямо от входа' },
+      { from: 'hall_4',  to: 'stairs_2',   steps: 10, hint: 'Поверните вправо' },
+      { from: 'hall_4',  to: 'wardrobe_4', steps: 30, hint: 'Идите прямо по коридору' }
     ]
   };
 
-  // =========================================================
-  // 2. ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА И ПАРАМЕТРОВ URL (?from=...&to=...)
-  // =========================================================
+  let currentCategoryFilter = 'all';
+  let currentPath = [];
+  let isNavigating = false;
+  let userPos = { x: 115, y: 245, heading: 0, steps: 0 };
+
   const startSelect = document.getElementById('startRoom');
   const targetSelect = document.getElementById('targetRoom');
   const canvas = document.getElementById('mapCanvas');
   const ctx = canvas.getContext('2d');
-  const statusLog = document.getElementById('statusLog');
-  const instructionsEl = document.getElementById('routeInstructions');
 
-  let userPos = {
-    x: GRAPH_DATA.nodes.entry_4.x,
-    y: GRAPH_DATA.nodes.entry_4.y,
-    heading: 0,
-    steps: 0
-  };
-  let currentPath = [];
-  const STEP_LENGTH_PX = 5;
+  // =========================================================
+  // 2. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ (как на слайде презентации)
+  // =========================================================
+  function openScreen(screenName, customTitle) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${screenName}`).classList.add('active');
 
-  function populateSelects() {
-    const entries = Object.entries(GRAPH_DATA.nodes);
-    entries.forEach(([id, node]) => {
-      startSelect.add(new Option(node.label, id));
-      targetSelect.add(new Option(node.label, id));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    const activeTab = document.getElementById(`tab-${screenName}`);
+    if (activeTab) activeTab.classList.add('active');
+
+    const topbarLeft = document.getElementById('topbarLeft');
+    if (screenName === 'home') {
+      topbarLeft.innerHTML = `
+        <div class="brand-logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
+            <path d="M3 10L12 4L21 10"/><path d="M4 10H20V20H4V10Z"/><path d="M8 10V20M12 10V20M16 10V20"/>
+          </svg>
+          <span>НовГУ</span>
+        </div>`;
+    } else {
+      const titles = {
+        list: customTitle || 'Результаты поиска',
+        route: 'Маршрут',
+        start: 'Старт / Локация',
+        info: 'Информация'
+      };
+      topbarLeft.innerHTML = `
+        <button class="back-btn" onclick="openScreen('home')">‹</button>
+        <h2 class="screen-title">${titles[screenName]}</h2>`;
+    }
+
+    if (screenName === 'route') updateRoute();
+    if (screenName === 'start') renderCalibrateList();
+  }
+
+  function openCategory(cat) {
+    currentCategoryFilter = cat;
+    document.getElementById('listSearchInput').value = '';
+    renderPlaceList(cat, '');
+    openScreen('list', cat === 'room' ? 'Аудитории и этажи' : 'Службы');
+  }
+
+  function handleSearchInput(val) {
+    if (!val.trim()) return;
+    currentCategoryFilter = 'all';
+    document.getElementById('listSearchInput').value = val;
+    renderPlaceList('all', val);
+    openScreen('list', 'Результаты поиска');
+    document.getElementById('listSearchInput').focus();
+  }
+
+  function renderPlaceList(category, query) {
+    const container = document.getElementById('placeListContainer');
+    container.innerHTML = '';
+    const q = query.trim().toLowerCase();
+
+    Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      if (category !== 'all' && node.category !== category) return;
+      if (q && !node.label.toLowerCase().includes(q) && !node.sub.toLowerCase().includes(q)) return;
+
+      const btn = document.createElement('button');
+      btn.className = 'result-item';
+      btn.onclick = () => {
+        targetSelect.value = id;
+        openScreen('route');
+      };
+
+      const iconSvg = node.category === 'room'
+        ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>`
+        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
+      btn.innerHTML = `
+        <div class="result-left">
+          ${iconSvg}
+          <div>
+            <div class="result-title">${node.label}</div>
+            <div class="result-sub">${node.sub}</div>
+          </div>
+        </div>
+        <span class="result-arrow">›</span>
+      `;
+      container.appendChild(btn);
+    });
+  }
+
+  function renderCalibrateList() {
+    const container = document.getElementById('calibrateList');
+    container.innerHTML = '';
+    Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      const btn = document.createElement('button');
+      btn.className = 'result-item';
+      btn.onclick = () => {
+        startSelect.value = id;
+        resetUserToNode(id);
+        updateStartBadge();
+        openScreen('route');
+      };
+      btn.innerHTML = `
+        <div class="result-left">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>
+          </svg>
+          <div>
+            <div class="result-title">Я сейчас у: ${node.label}</div>
+            <div class="result-sub">${node.sub}</div>
+          </div>
+        </div>
+        <span class="result-arrow">›</span>
+      `;
+      container.appendChild(btn);
+    });
+  }
+
+  // =========================================================
+  // 3. МАРШРУТИЗАТОР И ОТРИСОВКА КАРТЫ КАК НА СЛАЙДЕ
+  // =========================================================
+  function initApp() {
+    Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      startSelect.add(new Option(`Откуда: ${node.label}`, id));
+      targetSelect.add(new Option(`Куда: ${node.label}`, id));
     });
 
     const params = new URLSearchParams(window.location.search);
@@ -160,19 +627,35 @@
     startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_4';
     targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'wardrobe_4';
     resetUserToNode(startSelect.value);
+    updateStartBadge();
+
+    // Если в ссылке сразу передан ?to=..., открываем сразу экран маршрута
+    if (toParam && GRAPH_DATA.nodes[toParam]) {
+      openScreen('route');
+    } else {
+      updateRoute();
+    }
+  }
+
+  function updateStartBadge() {
+    const label = GRAPH_DATA.nodes[startSelect.value].label;
+    document.getElementById('currentStartBadge').innerText = `Вы здесь: ${label}`;
   }
 
   function resetUserToNode(nodeId) {
-    const node = GRAPH_DATA.nodes[nodeId];
-    if (!node) return;
-    userPos.x = node.x;
-    userPos.y = node.y;
+    const n = GRAPH_DATA.nodes[nodeId];
+    if (!n) return;
+    userPos.x = n.x;
+    userPos.y = n.y;
     userPos.steps = 0;
   }
 
-  // =========================================================
-  // 3. ПОИСК КРАТЧАЙШЕГО ПУТИ (Дейкстра по шагам)
-  // =========================================================
+  function onRouteSelectChange() {
+    resetUserToNode(startSelect.value);
+    updateStartBadge();
+    updateRoute();
+  }
+
   function findShortestPath(startId, endId) {
     if (startId === endId) return { path: [startId], totalSteps: 0, stepsDetails: [] };
 
@@ -180,7 +663,7 @@
     Object.keys(GRAPH_DATA.nodes).forEach(id => adj[id] = []);
     GRAPH_DATA.edges.forEach(edge => {
       adj[edge.from].push({ node: edge.to, steps: edge.steps, hint: edge.hint });
-      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: 'развернитесь и идите обратно' });
+      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: 'Развернитесь и идите обратно' });
     });
 
     const dist = {};
@@ -231,9 +714,6 @@
     };
   }
 
-  // =========================================================
-  // 4. ОТРИСОВКА КАРТЫ И ПОШАГОВЫХ ИНСТРУКЦИЙ
-  // =========================================================
   function updateRoute() {
     const startId = startSelect.value;
     const endId = targetSelect.value;
@@ -245,53 +725,76 @@
     url.searchParams.set('to', endId);
     window.history.replaceState({}, '', url);
 
-    renderInstructions(result);
+    const listEl = document.getElementById('routeInstructions');
+    const summaryEl = document.getElementById('routeSummary');
+    listEl.innerHTML = '';
+
+    if (startId === endId) {
+      summaryEl.innerText = 'Вы уже на месте (0 шагов)';
+      listEl.innerHTML = `<li><span class="step-num">1</span><span>Вы находитесь в точке <b>${GRAPH_DATA.nodes[endId].label}</b></span></li>`;
+    } else {
+      const sec = Math.round(result.totalSteps * 0.65);
+      summaryEl.innerText = `Идти: ~${result.totalSteps} шагов (~${sec} сек.)`;
+
+      result.stepsDetails.forEach((step, idx) => {
+        const toName = GRAPH_DATA.nodes[step.to].label;
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="step-num">${idx + 1}</span><span>${step.hint} до <b>${toName}</b> (${step.steps} шагов)</span>`;
+        listEl.appendChild(li);
+      });
+    }
+
     drawMap();
   }
 
-  function renderInstructions(result) {
-    instructionsEl.innerHTML = '';
-    if (startSelect.value === targetSelect.value) {
-      instructionsEl.innerHTML = '<li>Вы уже находитесь в выбранной точке.</li>';
-      statusLog.innerText = 'Точка старта и точка назначения совпадают.';
-      return;
-    }
-    if (!result.path.length) {
-      instructionsEl.innerHTML = '<li>Маршрут между выбранными точками не найден.</li>';
-      return;
-    }
-
-    result.stepsDetails.forEach(step => {
-      const fromName = GRAPH_DATA.nodes[step.from].label;
-      const toName = GRAPH_DATA.nodes[step.to].label;
-      const li = document.createElement('li');
-      li.innerHTML = `От <b>${fromName}</b> ${step.hint} до <b>${toName}</b> (~${step.steps} шагов)`;
-      instructionsEl.appendChild(li);
-    });
-
-    const approxSec = Math.round(result.totalSteps * 0.6);
-    statusLog.innerText = `Дистанция: ~${result.totalSteps} шагов (~${approxSec} сек. ходьбы)`;
+  function drawArrowHead(x, y, angle) {
+    const size = 8;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.moveTo(size, 0);
+    ctx.lineTo(-size * 0.7, -size * 0.65);
+    ctx.lineTo(-size * 0.35, 0);
+    ctx.lineTo(-size * 0.7, size * 0.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawMap() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Декоративные контуры помещений (как на схеме со слайда)
+    ctx.fillStyle = '#eef2f6';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(28, 30, 62, 110);   ctx.strokeRect(28, 30, 62, 110);
+    ctx.fillRect(142, 30, 195, 115); ctx.strokeRect(142, 30, 195, 115);
+    ctx.fillRect(28, 205, 62, 65);   ctx.strokeRect(28, 205, 62, 65);
+    ctx.fillRect(142, 205, 195, 65); ctx.strokeRect(142, 205, 195, 65);
+
+    // Коридоры
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     GRAPH_DATA.edges.forEach(edge => {
       const n1 = GRAPH_DATA.nodes[edge.from];
       const n2 = GRAPH_DATA.nodes[edge.to];
-      ctx.strokeStyle = '#d1d5db';
-      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 22;
       ctx.beginPath();
       ctx.moveTo(n1.x, n1.y);
       ctx.lineTo(n2.x, n2.y);
       ctx.stroke();
     });
 
+    // Пунктирный синий маршрут со стрелочками (как на экране 4 со слайда)
     if (currentPath.length > 1) {
+      ctx.save();
       ctx.strokeStyle = '#2563eb';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([7, 6]);
       ctx.beginPath();
       currentPath.forEach((nodeId, idx) => {
         const n = GRAPH_DATA.nodes[nodeId];
@@ -299,25 +802,61 @@
         else ctx.lineTo(n.x, n.y);
       });
       ctx.stroke();
+      ctx.restore();
+
+      for (let i = 0; i < currentPath.length - 1; i++) {
+        const n1 = GRAPH_DATA.nodes[currentPath[i]];
+        const n2 = GRAPH_DATA.nodes[currentPath[i + 1]];
+        const mx = (n1.x + n2.x) / 2;
+        const my = (n1.y + n2.y) / 2;
+        drawArrowHead(mx, my, Math.atan2(n2.y - n1.y, n2.x - n1.x));
+      }
     }
 
+    // Узлы и подписи
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       const isStart = id === startSelect.value;
       const isTarget = id === targetSelect.value;
 
-      ctx.fillStyle = isTarget ? '#16a34a' : (isStart ? '#2563eb' : '#4b5563');
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, isStart || isTarget ? 7 : 5, 0, Math.PI * 2);
-      ctx.fill();
+      if (isTarget) {
+        // Пин точки назначения как на слайде
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(node.x, node.y - 12, 8, Math.PI, 0);
+        ctx.lineTo(node.x, node.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(node.x, node.y - 12, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = isStart ? '#2563eb' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = (isStart || isTarget) ? 'bold 12px sans-serif' : '11px sans-serif';
+      ctx.textAlign = node.align || 'center';
+      const tx = node.x + (node.dx || 0);
+      const ty = node.y + (node.dy || 0);
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.strokeText(node.label, tx, ty);
 
       ctx.fillStyle = '#111827';
-      ctx.font = (isStart || isTarget) ? 'bold 12px sans-serif' : '12px sans-serif';
-      ctx.textAlign = node.align || 'center';
-      const offsetY = node.y > 240 ? 20 : -12;
-      ctx.fillText(node.label, node.x, node.y + offsetY);
+      ctx.fillText(node.label, tx, ty);
     });
 
-    ctx.fillStyle = '#dc2626';
+    // Синий кружок пользователя с ореолом (как внизу маршрута на слайде)
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
+    ctx.beginPath();
+    ctx.arc(userPos.x, userPos.y, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#2563eb';
     ctx.beginPath();
     ctx.arc(userPos.x, userPos.y, 6, 0, Math.PI * 2);
     ctx.fill();
@@ -327,12 +866,13 @@
   }
 
   // =========================================================
-  // 5. ДАТЧИКИ ШАГОВ / КОМПАСА (опционально)
+  // 4. КНОПКА "НАЧАТЬ МАРШРУТ" (шагомер + компас)
   // =========================================================
   let lastAccel = 0;
   let stepCooldown = false;
 
   function handleMotion(event) {
+    if (!isNavigating) return;
     const acc = event.accelerationIncludingGravity;
     if (!acc) return;
     const magnitude = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2);
@@ -345,44 +885,37 @@
       setTimeout(() => stepCooldown = false, 350);
 
       const rad = (userPos.heading * Math.PI) / 180;
-      userPos.x += Math.sin(rad) * STEP_LENGTH_PX;
-      userPos.y -= Math.cos(rad) * STEP_LENGTH_PX;
-
-      statusLog.innerText = `Шагов: ${userPos.steps} | Азимут: ${userPos.heading}°`;
+      userPos.x += Math.sin(rad) * 5;
+      userPos.y -= Math.cos(rad) * 5;
+      document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Остановить)`;
       drawMap();
     }
   }
 
   function handleOrientation(event) {
-    if (event.alpha !== null) {
-      userPos.heading = Math.round(360 - event.alpha);
+    if (event.alpha !== null) userPos.heading = Math.round(360 - event.alpha);
+  }
+
+  async function toggleNavigation() {
+    const btn = document.getElementById('startNavBtn');
+    const txt = document.getElementById('startNavText');
+    if (!isNavigating) {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        await DeviceMotionEvent.requestPermission();
+      }
+      window.addEventListener('devicemotion', handleMotion);
+      window.addEventListener('deviceorientation', handleOrientation);
+      isNavigating = true;
+      btn.classList.add('active-nav');
+      txt.innerText = 'Навигация активна • Идите по стрелкам';
+    } else {
+      isNavigating = false;
+      btn.classList.remove('active-nav');
+      txt.innerText = 'Начать маршрут';
     }
   }
 
-  startSelect.addEventListener('change', () => {
-    resetUserToNode(startSelect.value);
-    updateRoute();
-  });
-
-  targetSelect.addEventListener('change', updateRoute);
-
-  document.getElementById('calibrateBtn').addEventListener('click', () => {
-    resetUserToNode(startSelect.value);
-    updateRoute();
-    statusLog.innerText = `Позиция сброшена на: ${GRAPH_DATA.nodes[startSelect.value].label}`;
-  });
-
-  document.getElementById('startSensorsBtn').addEventListener('click', async () => {
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-      await DeviceMotionEvent.requestPermission();
-    }
-    window.addEventListener('devicemotion', handleMotion);
-    window.addEventListener('deviceorientation', handleOrientation);
-    statusLog.innerText = 'Датчики активны. Начните идти со смартфоном в руке.';
-  });
-
-  populateSelects();
-  updateRoute();
+  initApp();
 </script>
 </body>
 </html>
