@@ -500,6 +500,7 @@
 
   let currentCategoryFilter = 'all';
   let currentPath = [];
+  let currentSegmentIndex = 0;
   let isNavigating = false;
   let userPos = { x: 115, y: 245, heading: 0, steps: 0 };
 
@@ -656,6 +657,7 @@
     userPos.x = n.x;
     userPos.y = n.y;
     userPos.steps = 0;
+    currentSegmentIndex = 0;
   }
 
   function onRouteSelectChange() {
@@ -727,6 +729,7 @@
     const endId = targetSelect.value;
     const result = findShortestPath(startId, endId);
     currentPath = result.path;
+    currentSegmentIndex = 0;
 
     const url = new URL(window.location);
     url.searchParams.set('from', startId);
@@ -869,6 +872,7 @@
 
   const STEP_THRESHOLD = 1.85;
   const STEP_COOLDOWN_MS = 400;
+  const STEP_MOVE_PX = 3.5;
 
   let lastMag = null;
   let stepCooldown = false;
@@ -881,23 +885,36 @@
     }
     userPos.steps++;
 
-    if (currentPath.length > 1) {
-      const targetId = currentPath[currentPath.length - 1];
-      const goal = GRAPH_DATA.nodes[targetId];
-      const dx = goal.x - userPos.x;
-      const dy = goal.y - userPos.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 4) {
-        const stepPx = 4.5;
-        userPos.x += (dx / dist) * Math.min(stepPx, dist);
-        userPos.y += (dy / dist) * Math.min(stepPx, dist);
+    if (currentPath.length > 1 && currentSegmentIndex < currentPath.length - 1) {
+      let remainingMove = STEP_MOVE_PX;
+
+      while (remainingMove > 0 && currentSegmentIndex < currentPath.length - 1) {
+        const nextNodeId = currentPath[currentSegmentIndex + 1];
+        const nextNode = GRAPH_DATA.nodes[nextNodeId];
+        const dx = nextNode.x - userPos.x;
+        const dy = nextNode.y - userPos.y;
+        const distToNext = Math.hypot(dx, dy);
+
+        if (distToNext <= remainingMove) {
+          userPos.x = nextNode.x;
+          userPos.y = nextNode.y;
+          remainingMove -= distToNext;
+          currentSegmentIndex++;
+        } else {
+          userPos.x += (dx / distToNext) * remainingMove;
+          userPos.y += (dy / distToNext) * remainingMove;
+          remainingMove = 0;
+        }
       }
     }
 
     document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
     const debugEl = document.getElementById('sensorDebug');
     if (debugEl) {
-      debugEl.innerText = `Шагов пройдено: ${userPos.steps} (${sourceLabel})`;
+      const reachedGoal = currentPath.length > 1 && currentSegmentIndex >= currentPath.length - 1;
+      debugEl.innerText = reachedGoal
+        ? `Точка назначения достигнута • Шагов: ${userPos.steps} (${sourceLabel})`
+        : `Шагов пройдено: ${userPos.steps} (${sourceLabel})`;
     }
     drawMap();
   }
@@ -944,10 +961,12 @@
         if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
           const res = await DeviceMotionEvent.requestPermission();
           if (res !== 'granted') {
+            resetUserToNode(startSelect.value);
             if (debugEl) debugEl.innerText = 'Датчик заблокирован — используй кнопку «+1 шаг»';
             isNavigating = true;
             btn.classList.add('active-nav');
             txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+            drawMap();
             return;
           }
         }
@@ -958,6 +977,7 @@
         if (debugEl) debugEl.innerText = 'Датчики недоступны — используй «+1 шаг»';
       }
 
+      resetUserToNode(startSelect.value);
       lastMag = null;
       window.addEventListener('devicemotion', handleMotion, { passive: true });
       window.addEventListener('deviceorientation', handleOrientation, { passive: true });
@@ -965,6 +985,7 @@
       btn.classList.add('active-nav');
       txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
       if (debugEl) debugEl.innerText = 'Иди или нажимай «+1 шаг» для проверки маршрута';
+      drawMap();
 
       clearTimeout(debugTimer);
       debugTimer = setTimeout(() => {
