@@ -14,13 +14,13 @@
       color: #111827;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
+      min-height: 100dvh;
     }
     .phone-frame {
       width: 100%;
       max-width: 420px;
       background: #ffffff;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -65,7 +65,7 @@
     .screen {
       display: none;
       flex: 1;
-      padding: 16px 18px 84px;
+      padding: 16px 18px 88px;
       overflow-y: auto;
     }
     .screen.active { display: block; }
@@ -85,7 +85,7 @@
       cursor: pointer;
     }
 
-    /* Экран 2: Главный */
+    /* Главный экран */
     .hero-title {
       font-size: 30px;
       font-weight: 800;
@@ -133,7 +133,7 @@
     .tile-card.full { grid-column: span 2; padding: 16px 12px; }
     .tile-label { font-size: 14px; font-weight: 600; color: #111827; }
 
-    /* Экран 3: Результаты поиска */
+    /* Результаты поиска */
     .result-list { display: flex; flex-direction: column; }
     .result-item {
       display: flex;
@@ -155,7 +155,7 @@
     .result-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
     .result-arrow { font-size: 18px; color: #4b5563; font-weight: 600; }
 
-    /* Экран 4: Маршрут */
+    /* Экран маршрута */
     .route-selectors {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -252,7 +252,7 @@
       cursor: pointer;
     }
 
-    /* Экран 1 / 6: Старт / Если потерялся */
+    /* Старт / Локация */
     .qr-card {
       border: 1.5px solid #111827;
       border-radius: 16px;
@@ -269,12 +269,12 @@
       line-height: 1.45;
     }
 
-    /* Нижняя навигация (как на слайде) */
+    /* Нижняя навигация */
     .bottom-nav {
-      position: fixed;
+      position: sticky;
       bottom: 0;
+      margin-top: auto;
       width: 100%;
-      max-width: 420px;
       background: #fff;
       border-top: 1.5px solid #111827;
       display: flex;
@@ -302,11 +302,9 @@
 <body>
 
 <div class="phone-frame">
-  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
   <div class="topbar" id="topbar">
     <div class="topbar-left" id="topbarLeft">
       <div class="brand-logo">
-        <!-- Иконка арки с колоннами НовГУ -->
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
           <path d="M3 10L12 4L21 10"/>
           <path d="M4 10H20V20H4V10Z"/>
@@ -322,7 +320,7 @@
     </button>
   </div>
 
-  <!-- ЭКРАН 2: ГЛАВНЫЙ ЭКРАН ("Куда ищем?") -->
+  <!-- ГЛАВНЫЙ ЭКРАН -->
   <div class="screen active" id="screen-home">
     <div class="location-pill" onclick="openScreen('start')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -331,7 +329,7 @@
       <span id="currentStartBadge">Вы здесь: Вход (4 корпус)</span>
     </div>
 
-    <div class="hero-title">Куда<br>ищем?</div>
+    <div class="hero-title">Куда<br>идём?</div>
 
     <div class="search-box">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2">
@@ -368,7 +366,7 @@
     </div>
   </div>
 
-  <!-- ЭКРАН 3: РЕЗУЛЬТАТЫ ПОИСКА -->
+  <!-- РЕЗУЛЬТАТЫ ПОИСКА -->
   <div class="screen" id="screen-list">
     <div class="search-box" style="margin-bottom: 8px;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
@@ -379,7 +377,7 @@
     <div class="result-list" id="placeListContainer"></div>
   </div>
 
-  <!-- ЭКРАН 4: МАРШРУТ -->
+  <!-- МАРШРУТ -->
   <div class="screen" id="screen-route">
     <div class="route-selectors">
       <select class="mini-select" id="startRoom" onchange="onRouteSelectChange()"></select>
@@ -403,14 +401,13 @@
     <button class="lost-link" onclick="openScreen('start')">Я не здесь / Сбросить точку по табличке</button>
   </div>
 
-  <!-- ЭКРАН 1 / 6: СТАРТ / ЕСЛИ ПОТЕРЯЛСЯ (Калибровка точки) -->
+  <!-- СТАРТ / ЛОКАЦИЯ -->
   <div class="screen" id="screen-start">
     <div class="qr-card">
       <div style="font-size: 15px; color: #4b5563; margin-bottom: 10px;">Вы находитесь:</div>
       <div class="location-pill" style="margin-bottom: 12px; font-size: 15px; font-weight: 700;">
         Корпус №4 • 1 этаж
       </div>
-      <!-- Схематичный QR-код со слайда -->
       <div style="margin: 6px auto 10px;">
         <svg width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="#111827" stroke-width="3">
           <path d="M4 14V4h10M50 4h10v10M60 50v10H50M14 60H4V50"/>
@@ -427,7 +424,7 @@
     <div class="result-list" id="calibrateList"></div>
   </div>
 
-  <!-- ЭКРАН 5: ИНФОРМАЦИЯ -->
+  <!-- ИНФОРМАЦИЯ -->
   <div class="screen" id="screen-info">
     <div class="info-box">
       <strong>Главный корпус НовГУ (Политехнический институт)</strong><br>
@@ -446,7 +443,7 @@
     </div>
   </div>
 
-  <!-- НИЖНЯЯ НАВИГАЦИЯ (Главная / Карта / Настройки) -->
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <div class="bottom-nav">
     <button class="nav-tab active" id="tab-home" onclick="openScreen('home')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -470,15 +467,12 @@
 </div>
 
 <script>
-  // =========================================================
-  // 1. ГРАФ 4 КОРПУСА (реальные замеры)
-  // =========================================================
   const GRAPH_DATA = {
     nodes: {
-      entry_4:    { x: 115, y: 245, label: 'Вход (4 корпус)',   sub: 'Корпус №4 • 1 этаж', category: 'service', align: 'center', dx: 0,   dy: 22 },
-      hall_4:     { x: 115, y: 175, label: 'Холл 4 корпуса',    sub: 'Корпус №4 • 1 этаж', category: 'service', align: 'right',  dx: -14, dy: 4 },
-      stairs_2:   { x: 265, y: 175, label: 'Лестница на 2 этаж',sub: 'Корпус №4 • 1→2 эт.',category: 'room',    align: 'center', dx: 0,   dy: 22 },
-      wardrobe_4: { x: 115, y: 55,  label: 'Гардероб',          sub: 'Корпус №4 • 1 этаж', category: 'service', align: 'center', dx: 0,   dy: -14 }
+      entry_4:    { x: 115, y: 245, label: 'Вход (4 корпус)',    sub: 'Корпус №4 • 1 этаж',  category: 'service', align: 'center', dx: 0,   dy: 22 },
+      hall_4:     { x: 115, y: 175, label: 'Холл 4 корпуса',     sub: 'Корпус №4 • 1 этаж',  category: 'service', align: 'right',  dx: -14, dy: 4 },
+      stairs_2:   { x: 265, y: 175, label: 'Лестница на 2 этаж', sub: 'Корпус №4 • 1→2 эт.', category: 'room',    align: 'center', dx: 0,   dy: 22 },
+      wardrobe_4: { x: 115, y: 55,  label: 'Гардероб',           sub: 'Корпус №4 • 1 этаж',  category: 'service', align: 'center', dx: 0,   dy: -14 }
     },
     edges: [
       { from: 'entry_4', to: 'hall_4',     steps: 10, hint: 'Пройдите прямо от входа' },
@@ -497,9 +491,6 @@
   const canvas = document.getElementById('mapCanvas');
   const ctx = canvas.getContext('2d');
 
-  // =========================================================
-  // 2. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ (как на слайде презентации)
-  // =========================================================
   function openScreen(screenName, customTitle) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(`screen-${screenName}`).classList.add('active');
@@ -611,9 +602,6 @@
     });
   }
 
-  // =========================================================
-  // 3. МАРШРУТИЗАТОР И ОТРИСОВКА КАРТЫ КАК НА СЛАЙДЕ
-  // =========================================================
   function initApp() {
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       startSelect.add(new Option(`Откуда: ${node.label}`, id));
@@ -629,7 +617,6 @@
     resetUserToNode(startSelect.value);
     updateStartBadge();
 
-    // Если в ссылке сразу передан ?to=..., открываем сразу экран маршрута
     if (toParam && GRAPH_DATA.nodes[toParam]) {
       openScreen('route');
     } else {
@@ -766,7 +753,6 @@
   function drawMap() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Декоративные контуры помещений (как на схеме со слайда)
     ctx.fillStyle = '#eef2f6';
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1.5;
@@ -775,7 +761,6 @@
     ctx.fillRect(28, 205, 62, 65);   ctx.strokeRect(28, 205, 62, 65);
     ctx.fillRect(142, 205, 195, 65); ctx.strokeRect(142, 205, 195, 65);
 
-    // Коридоры
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     GRAPH_DATA.edges.forEach(edge => {
@@ -789,7 +774,6 @@
       ctx.stroke();
     });
 
-    // Пунктирный синий маршрут со стрелочками (как на экране 4 со слайда)
     if (currentPath.length > 1) {
       ctx.save();
       ctx.strokeStyle = '#2563eb';
@@ -813,13 +797,11 @@
       }
     }
 
-    // Узлы и подписи
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       const isStart = id === startSelect.value;
       const isTarget = id === targetSelect.value;
 
       if (isTarget) {
-        // Пин точки назначения как на слайде
         ctx.fillStyle = '#111827';
         ctx.beginPath();
         ctx.arc(node.x, node.y - 12, 8, Math.PI, 0);
@@ -850,7 +832,6 @@
       ctx.fillText(node.label, tx, ty);
     });
 
-    // Синий кружок пользователя с ореолом (как внизу маршрута на слайде)
     ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
     ctx.beginPath();
     ctx.arc(userPos.x, userPos.y, 13, 0, Math.PI * 2);
@@ -865,9 +846,6 @@
     ctx.stroke();
   }
 
-  // =========================================================
-  // 4. КНОПКА "НАЧАТЬ МАРШРУТ" (шагомер + компас)
-  // =========================================================
   let lastAccel = 0;
   let stepCooldown = false;
 
