@@ -64,8 +64,8 @@
     }
     .badge {
       display: inline-block;
-      background: #dbeafe;
-      color: #1d4ed8;
+      background: #dcfce7;
+      color: #166534;
       font-size: 12px;
       font-weight: 600;
       padding: 3px 8px;
@@ -79,7 +79,7 @@
   <h3>СтудНавигатор НовГУ</h3>
 
   <div class="card">
-    <div class="badge" id="locationBadge">Корпус №1 • 1 этаж</div>
+    <div class="badge" id="locationBadge">Б. С.-Петербургская, 41 • 4 корпус • 1 этаж</div>
 
     <div class="field">
       <label for="startRoom">Откуда (или табличка рядом):</label>
@@ -108,26 +108,22 @@
 
 <script>
   // =========================================================
-  // 1. ДАННЫЕ КАРТЫ (завтра заменим на реальные замеры корпуса)
+  // 1. ДАННЫЕ КАРТЫ (реальные замеры: 4 корпус, 1 этаж)
   // =========================================================
   const GRAPH_DATA = {
-    building: 'Корпус №1',
+    building: 'Корпус №4',
     floor: 1,
     nodes: {
-      entry_main: { x: 60, y: 270, label: 'Главный вход', type: 'entry', align: 'left' },
-      wardrobe:   { x: 150, y: 270, label: 'Гардероб',     type: 'service', align: 'center' },
-      hall_1:     { x: 60,  y: 160, label: 'Холл',         type: 'junction', align: 'left' },
-      aud_105:    { x: 175, y: 160, label: 'Ауд. 105',     type: 'room', align: 'center' },
-      stairs_1:   { x: 290, y: 160, label: 'Лестница',     type: 'stairs', align: 'left' },
-      deanery:    { x: 290, y: 65,  label: 'Деканат',      type: 'service', align: 'left' }
+      entry_4:    { x: 110, y: 275, label: 'Вход (4 корп.)',   type: 'entry',    align: 'center' },
+      hall_4:     { x: 110, y: 195, label: 'Холл',             type: 'junction', align: 'right' },
+      stairs_2:   { x: 245, y: 195, label: 'Лестница (2 эт.)', type: 'stairs',   align: 'center' },
+      wardrobe_4: { x: 110, y: 65,  label: 'Гардероб',         type: 'service',  align: 'center' }
     },
-    // Рёбра графа: from, to, steps (количество шагов), hint (подсказка направления)
+    // Рёбра графа: from, to, steps (шаги), hint (подсказка направления)
     edges: [
-      { from: 'entry_main', to: 'wardrobe', steps: 10, hint: 'пройдите направо к гардеробу' },
-      { from: 'entry_main', to: 'hall_1',   steps: 15, hint: 'идите прямо в центральный холл' },
-      { from: 'hall_1',     to: 'aud_105',  steps: 14, hint: 'поверните направо по коридору' },
-      { from: 'aud_105',    to: 'stairs_1', steps: 14, hint: 'продолжайте движение прямо до конца коридора' },
-      { from: 'stairs_1',   to: 'deanery',  steps: 12, hint: 'поверните налево в крыло администрации' }
+      { from: 'entry_4', to: 'hall_4',     steps: 10, hint: 'идите прямо от входа' },
+      { from: 'hall_4',  to: 'stairs_2',   steps: 10, hint: 'поверните вправо' },
+      { from: 'hall_4',  to: 'wardrobe_4', steps: 30, hint: 'идите прямо по коридору' }
     ]
   };
 
@@ -142,30 +138,27 @@
   const instructionsEl = document.getElementById('routeInstructions');
 
   let userPos = {
-    x: GRAPH_DATA.nodes.entry_main.x,
-    y: GRAPH_DATA.nodes.entry_main.y,
+    x: GRAPH_DATA.nodes.entry_4.x,
+    y: GRAPH_DATA.nodes.entry_4.y,
     heading: 0,
     steps: 0
   };
   let currentPath = [];
-  const STEP_LENGTH_PX = 7;
+  const STEP_LENGTH_PX = 5;
 
   function populateSelects() {
     const entries = Object.entries(GRAPH_DATA.nodes);
     entries.forEach(([id, node]) => {
-      const opt1 = new Option(node.label, id);
-      const opt2 = new Option(node.label, id);
-      startSelect.add(opt1);
-      targetSelect.add(opt2);
+      startSelect.add(new Option(node.label, id));
+      targetSelect.add(new Option(node.label, id));
     });
 
-    // Чтение параметров из ссылки (для QR-кодов и MAX-бота)
     const params = new URLSearchParams(window.location.search);
     const fromParam = params.get('from');
     const toParam = params.get('to');
 
-    startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_main';
-    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'aud_105';
+    startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_4';
+    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'wardrobe_4';
     resetUserToNode(startSelect.value);
   }
 
@@ -187,7 +180,7 @@
     Object.keys(GRAPH_DATA.nodes).forEach(id => adj[id] = []);
     GRAPH_DATA.edges.forEach(edge => {
       adj[edge.from].push({ node: edge.to, steps: edge.steps, hint: edge.hint });
-      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: `вернитесь обратно (${edge.hint})` });
+      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: 'развернитесь и идите обратно' });
     });
 
     const dist = {};
@@ -247,7 +240,6 @@
     const result = findShortestPath(startId, endId);
     currentPath = result.path;
 
-    // Обновляем URL без перезагрузки страницы (удобно копировать/делиться)
     const url = new URL(window.location);
     url.searchParams.set('from', startId);
     url.searchParams.set('to', endId);
@@ -260,8 +252,8 @@
   function renderInstructions(result) {
     instructionsEl.innerHTML = '';
     if (startSelect.value === targetSelect.value) {
-      instructionsEl.innerHTML = '<li>Вы уже находитесь в точке назначения.</li>';
-      statusLog.innerText = 'Точка старта и цель совпадают.';
+      instructionsEl.innerHTML = '<li>Вы уже находитесь в выбранной точке.</li>';
+      statusLog.innerText = 'Точка старта и точка назначения совпадают.';
       return;
     }
     if (!result.path.length) {
@@ -284,7 +276,6 @@
   function drawMap() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 1. Все коридоры (серый фон)
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     GRAPH_DATA.edges.forEach(edge => {
@@ -298,7 +289,6 @@
       ctx.stroke();
     });
 
-    // 2. Подсветка активного маршрута (синяя линия)
     if (currentPath.length > 1) {
       ctx.strokeStyle = '#2563eb';
       ctx.lineWidth = 6;
@@ -311,7 +301,6 @@
       ctx.stroke();
     }
 
-    // 3. Узлы и подписи (с умным выравниванием, чтобы текст не обрезался)
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       const isStart = id === startSelect.value;
       const isTarget = id === targetSelect.value;
@@ -324,11 +313,10 @@
       ctx.fillStyle = '#111827';
       ctx.font = (isStart || isTarget) ? 'bold 12px sans-serif' : '12px sans-serif';
       ctx.textAlign = node.align || 'center';
-      const offsetY = node.y > 220 ? 20 : -12;
+      const offsetY = node.y > 240 ? 20 : -12;
       ctx.fillText(node.label, node.x, node.y + offsetY);
     });
 
-    // 4. Маркер текущей позиции пользователя
     ctx.fillStyle = '#dc2626';
     ctx.beginPath();
     ctx.arc(userPos.x, userPos.y, 6, 0, Math.PI * 2);
