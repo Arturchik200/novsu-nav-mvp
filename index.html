@@ -239,6 +239,12 @@
       border-color: #2563eb;
       color: #fff;
     }
+    .sensor-debug {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
     .lost-link {
       display: block;
       text-align: center;
@@ -397,6 +403,8 @@
       </svg>
       <span id="startNavText">Начать маршрут</span>
     </button>
+
+    <div class="sensor-debug" id="sensorDebug">Шагомер выключен</div>
 
     <button class="lost-link" onclick="openScreen('start')">Я не здесь / Сбросить точку по табличке</button>
   </div>
@@ -846,50 +854,95 @@
     ctx.stroke();
   }
 
-  let lastAccel = 0;
+  let lastMag = null;
   let stepCooldown = false;
+  let debugTimer = null;
 
   function handleMotion(event) {
     if (!isNavigating) return;
-    const acc = event.accelerationIncludingGravity;
-    if (!acc) return;
-    const magnitude = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2);
-    const delta = Math.abs(magnitude - lastAccel);
-    lastAccel = magnitude;
+    const acc = event.accelerationIncludingGravity || event.acceleration;
+    if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
 
-    if (delta > 3.2 && !stepCooldown) {
+    const mag = Math.hypot(acc.x, acc.y, acc.z);
+    if (lastMag === null) {
+      lastMag = mag;
+      return;
+    }
+
+    const delta = Math.abs(mag - lastMag);
+    lastMag = lastMag * 0.6 + mag * 0.4;
+
+    const debugEl = document.getElementById('sensorDebug');
+    if (debugEl && !stepCooldown) {
+      debugEl.innerText = `Датчик активен • Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
+    }
+
+    if (delta > 1.4 && !stepCooldown) {
       userPos.steps++;
       stepCooldown = true;
-      setTimeout(() => stepCooldown = false, 350);
+      setTimeout(() => { stepCooldown = false; }, 320);
 
       const rad = (userPos.heading * Math.PI) / 180;
-      userPos.x += Math.sin(rad) * 5;
-      userPos.y -= Math.cos(rad) * 5;
-      document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Остановить)`;
+      userPos.x = Math.max(20, Math.min(canvas.width - 20, userPos.x + Math.sin(rad) * 5));
+      userPos.y = Math.max(20, Math.min(canvas.height - 20, userPos.y - Math.cos(rad) * 5));
+
+      document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+      if (debugEl) {
+        debugEl.innerText = `Засчитан шаг №${userPos.steps} • Азимут: ${userPos.heading}°`;
+      }
       drawMap();
     }
   }
 
   function handleOrientation(event) {
-    if (event.alpha !== null) userPos.heading = Math.round(360 - event.alpha);
+    if (typeof event.alpha === 'number') {
+      userPos.heading = Math.round((360 - event.alpha) % 360);
+    }
   }
 
   async function toggleNavigation() {
     const btn = document.getElementById('startNavBtn');
     const txt = document.getElementById('startNavText');
+    const debugEl = document.getElementById('sensorDebug');
+
     if (!isNavigating) {
-      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        await DeviceMotionEvent.requestPermission();
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res !== 'granted') {
+            if (debugEl) debugEl.innerText = 'Доступ к датчикам движения не разрешён';
+            return;
+          }
+        }
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          await DeviceOrientationEvent.requestPermission();
+        }
+      } catch (e) {
+        if (debugEl) debugEl.innerText = 'Ошибка запроса датчиков: ' + e.message;
       }
-      window.addEventListener('devicemotion', handleMotion);
-      window.addEventListener('deviceorientation', handleOrientation);
+
+      lastMag = null;
+      window.addEventListener('devicemotion', handleMotion, { passive: true });
+      window.addEventListener('deviceorientation', handleOrientation, { passive: true });
       isNavigating = true;
       btn.classList.add('active-nav');
-      txt.innerText = 'Навигация активна • Идите по стрелкам';
+      txt.innerText = 'В пути: 0 шагов (Стоп)';
+      if (debugEl) debugEl.innerText = 'Ожидание сигнала акселерометра... пройдитесь пару шагов';
+
+      clearTimeout(debugTimer);
+      debugTimer = setTimeout(() => {
+        if (isNavigating && debugEl && debugEl.innerText.startsWith('Ожидание сигнала')) {
+          debugEl.innerText = 'Сигнал не пришёл — проверьте доступ к датчикам движения в браузере';
+        }
+      }, 2500);
     } else {
       isNavigating = false;
+      clearTimeout(debugTimer);
+      window.removeEventListener('devicemotion', handleMotion);
+      window.removeEventListener('deviceorientation', handleOrientation);
       btn.classList.remove('active-nav');
       txt.innerText = 'Начать маршрут';
+      if (debugEl) debugEl.innerText = `Остановлено • Всего шагов: ${userPos.steps}`;
     }
   }
 
