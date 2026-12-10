@@ -130,8 +130,7 @@
       transition: background 0.15s;
     }
     .tile-card:active { background: #f3f4f6; }
-    .tile-card.full { grid-column: span 2; padding: 16px 12px; }
-    .tile-label { font-size: 14px; font-weight: 600; color: #111827; }
+    .tile-label { font-size: 14px; font-weight: 600; color: #111827; text-align: center; }
 
     /* Результаты поиска */
     .result-list { display: flex; flex-direction: column; }
@@ -192,6 +191,21 @@
       font-weight: 700;
       color: #1d4ed8;
     }
+    .turn-banner {
+      border: 1.5px solid #d97706;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .turn-banner.ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
     .steps-wireframe {
       list-style: none;
       padding: 0;
@@ -221,8 +235,8 @@
     }
     .nav-actions {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
     }
     .btn-wireframe {
       width: 100%;
@@ -230,13 +244,13 @@
       background: #fff;
       color: #111827;
       border-radius: 999px;
-      padding: 12px 16px;
-      font-size: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
     }
     .btn-wireframe.active-nav {
@@ -249,8 +263,8 @@
       background: #f3f4f6;
       color: #111827;
       border-radius: 999px;
-      padding: 12px 14px;
-      font-size: 13px;
+      padding: 11px 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -277,7 +291,7 @@
     .lost-link {
       display: block;
       text-align: center;
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 13px;
       color: #4b5563;
       text-decoration: underline;
@@ -380,7 +394,7 @@
         <span>НовГУ</span>
       </div>
     </div>
-    <button class="icon-btn" onclick="openScreen('start')" title="Моя точка / Фото таблички">
+    <button class="icon-btn" onclick="openScreen('start')" title="Фото таблички / Моя точка">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
@@ -407,7 +421,7 @@
 
     <div class="tiles-grid">
       <button class="tile-card" onclick="openCategory('room')">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
           <rect x="6" y="3" width="12" height="18" rx="1"/>
           <circle cx="15" cy="12" r="1"/>
         </svg>
@@ -415,14 +429,22 @@
       </button>
 
       <button class="tile-card" onclick="openCategory('service')">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8">
           <rect x="3" y="7" width="18" height="13" rx="2"/>
           <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
         </svg>
         <span class="tile-label">Службы</span>
       </button>
 
-      <button class="tile-card full" onclick="openScreen('info')">
+      <button class="tile-card" onclick="openScreen('start')">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.9">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span class="tile-label">Фото таблички</span>
+      </button>
+
+      <button class="tile-card" onclick="openScreen('info')">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="#111827">
           <circle cx="12" cy="12" r="10"/>
           <line x1="12" y1="11" x2="12" y2="16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
@@ -456,16 +478,21 @@
       <canvas id="mapCanvas" width="380" height="295"></canvas>
     </div>
 
+    <div class="turn-banner ok" id="turnStatusBanner">
+      Курс: прямо • Ориентир по датчику поворота не сбит
+    </div>
+
     <ul class="steps-wireframe" id="routeInstructions"></ul>
 
     <div class="nav-actions">
       <button class="btn-wireframe" id="startNavBtn" onclick="toggleNavigation()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <polygon points="3 11 22 2 13 21 11 13 3 11"/>
         </svg>
         <span id="startNavText">Начать маршрут</span>
       </button>
       <button class="btn-step-plus" type="button" onclick="registerStep('ручной')">+1 шаг</button>
+      <button class="btn-step-plus" type="button" onclick="simulateManualTurn()">Поворот ↻</button>
     </div>
 
     <button class="btn-reroute" type="button" onclick="openScreen('start')">
@@ -560,29 +587,31 @@
 <script>
   const GRAPH_DATA = {
     nodes: {
-      entry_4:    { x: 95,  y: 255, label: 'Вход (4 корпус)',    sub: 'Корпус №4 • 1 этаж',   category: 'service', align: 'center', dx: 0,   dy: 20 },
-      hall_4:     { x: 95,  y: 195, label: 'Холл 4 корпуса',     sub: 'Корпус №4 • 1 этаж',   category: 'service', align: 'right',  dx: -12, dy: 4 },
-      wardrobe_4: { x: 95,  y: 60,  label: 'Гардероб',           sub: 'Корпус №4 • 1 этаж',   category: 'service', align: 'center', dx: 0,   dy: -14 },
-      stairs_2:   { x: 205, y: 195, label: 'Лестница на 2 этаж', sub: 'Корпус №4 • 1→2 эт.',  category: 'room',    align: 'center', dx: 0,   dy: 20 },
-      aud_4207:   { x: 205, y: 120, label: 'Ауд. 4207',          sub: 'Корпус №4 • 2 эт. (нечёт.)', category: 'room', align: 'center', dx: 0, dy: -12 },
-      aud_4206:   { x: 315, y: 120, label: '4206 Конференц-зал', sub: 'Корпус №4 • 2 эт. (чёт.)',   category: 'room', align: 'center', dx: 0, dy: -12 },
-      aud_4206a:  { x: 315, y: 195, label: 'Ауд. 4206а (АТС)',   sub: 'Корпус №4 • 2 эт. (чёт.)',   category: 'room', align: 'center', dx: 0, dy: 20 }
+      entry_4:    { x: 95,  y: 255, label: 'Вход (4 корпус)',    sub: 'Корпус №4 • 1 этаж',          category: 'service', align: 'center', dx: 0,   dy: 20 },
+      hall_4:     { x: 95,  y: 195, label: 'Холл 4 корпуса',     sub: 'Корпус №4 • 1 этаж',          category: 'service', align: 'right',  dx: -12, dy: 4 },
+      wardrobe_4: { x: 95,  y: 60,  label: 'Гардероб',           sub: 'Корпус №4 • 1 этаж',          category: 'service', align: 'center', dx: 0,   dy: -14 },
+      stairs_2:   { x: 205, y: 195, label: 'Лестница на 2 этаж', sub: 'Корпус №4 • 1→2 эт.',         category: 'room',    align: 'center', dx: 0,   dy: 20 },
+      aud_4207:   { x: 205, y: 120, label: 'Ауд. 4207',          sub: 'Корпус №4 • 2 эт. (нечёт.)',  category: 'room',    align: 'center', dx: 0,   dy: -12 },
+      aud_4206:   { x: 315, y: 120, label: '4206 Конференц-зал', sub: 'Корпус №4 • 2 эт. (чёт.)',    category: 'room',    align: 'center', dx: 0,   dy: -12 },
+      aud_4206a:  { x: 315, y: 195, label: 'Ауд. 4206а (АТС)',   sub: 'Корпус №4 • 2 эт. (чёт.)',    category: 'room',    align: 'center', dx: 0,   dy: 20 }
     },
     edges: [
-      { from: 'entry_4',  to: 'hall_4',     steps: 10, hint: 'Пройдите прямо от входа' },
-      { from: 'hall_4',   to: 'wardrobe_4', steps: 30, hint: 'Идите прямо по коридору' },
-      { from: 'hall_4',   to: 'stairs_2',   steps: 10, hint: 'Поверните вправо' },
-      { from: 'stairs_2', to: 'aud_4207',   steps: 8,  hint: 'Напротив лестницы (нечётная сторона)' },
-      { from: 'stairs_2', to: 'aud_4206a',  steps: 10, hint: 'Пройдите к чётной стене на 2 этаже' },
-      { from: 'aud_4206a',to: 'aud_4206',   steps: 6,  hint: 'Пройдите вдоль чётной стены' }
+      { from: 'entry_4',   to: 'hall_4',     steps: 10, hint: 'Пройдите прямо от входа' },
+      { from: 'hall_4',    to: 'wardrobe_4', steps: 30, hint: 'Идите прямо по коридору' },
+      { from: 'hall_4',    to: 'stairs_2',   steps: 10, hint: 'Поверните вправо' },
+      { from: 'stairs_2',  to: 'aud_4207',   steps: 8,  hint: 'Напротив лестницы (нечётная сторона)' },
+      { from: 'stairs_2',  to: 'aud_4206a',  steps: 10, hint: 'Пройдите к чётной стене на 2 этаже' },
+      { from: 'aud_4206a', to: 'aud_4206',   steps: 6,  hint: 'Пройдите вдоль чётной стены' }
     ]
   };
 
   let currentCategoryFilter = 'all';
   let currentPath = [];
   let currentSegmentIndex = 0;
+  let stepsInCurrentSegment = 0;
+  let currentRouteDetails = [];
   let isNavigating = false;
-  let userPos = { x: 95, y: 255, heading: 0, steps: 0 };
+  let userPos = { x: 95, y: 255, heading: 0, baseHeading: null, turnDelta: 0, steps: 0 };
 
   const startSelect = document.getElementById('startRoom');
   const targetSelect = document.getElementById('targetRoom');
@@ -610,7 +639,7 @@
       const titles = {
         list: customTitle || 'Результаты поиска',
         route: 'Маршрут',
-        start: 'Корректировка точки',
+        start: 'Фото таблички / Точка',
         info: 'Информация'
       };
       topbarLeft.innerHTML = `
@@ -618,7 +647,10 @@
         <h2 class="screen-title">${titles[screenName]}</h2>`;
     }
 
-    if (screenName === 'route') updateRoute();
+    if (screenName === 'route') {
+      updateRoute();
+      updateTurnBanner();
+    }
     if (screenName === 'start') renderCalibrateList();
   }
 
@@ -714,7 +746,6 @@
     preview.src = url;
     preview.style.display = 'block';
 
-    // Пробуем вытащить номер аудитории из имени файла (если например называется 4206.jpg или 4207.jpg)
     const matchInName = file.name.match(/4206\s*а|4206a|4206|4207/i);
     if (matchInName) {
       statusEl.innerText = `Найдена табличка ${matchInName[0].toUpperCase()} — перестраиваю маршрут...`;
@@ -770,7 +801,7 @@
     const toParam = params.get('to');
 
     startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_4';
-    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'aud_4206';
+    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'stairs_2';
     resetUserToNode(startSelect.value);
     updateStartBadge();
 
@@ -796,13 +827,17 @@
     userPos.x = n.x;
     userPos.y = n.y;
     userPos.steps = 0;
+    userPos.turnDelta = 0;
+    userPos.baseHeading = null;
     currentSegmentIndex = 0;
+    stepsInCurrentSegment = 0;
   }
 
   function onRouteSelectChange() {
     resetUserToNode(startSelect.value);
     updateStartBadge();
     updateRoute();
+    updateTurnBanner();
   }
 
   function findShortestPath(startId, endId) {
@@ -868,7 +903,9 @@
     const endId = targetSelect.value;
     const result = findShortestPath(startId, endId);
     currentPath = result.path;
+    currentRouteDetails = result.stepsDetails;
     currentSegmentIndex = 0;
+    stepsInCurrentSegment = 0;
 
     const url = new URL(window.location);
     url.searchParams.set('from', startId);
@@ -916,7 +953,6 @@
   function drawMap() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Контуры помещений 1 и 2 этажей
     ctx.fillStyle = '#eef2f6';
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1.5;
@@ -996,7 +1032,7 @@
       ctx.fillText(node.label, tx, ty);
     });
 
-    // Маркер пользователя строго на текущем отрезке
+    // Маркер пользователя
     ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
     ctx.beginPath();
     ctx.arc(userPos.x, userPos.y, 13, 0, Math.PI * 2);
@@ -1011,44 +1047,78 @@
     ctx.stroke();
   }
 
-  // Шагомер с защитой от тряски рукой:
-  // 1) более высокий порог (3.2),
-  // 2) отсев хаотичной тряски (слишком сильный рывок > 14 или слишком частые удары < 380 мс),
-  // 3) подтверждение ритма ходьбы (первый кандидат запоминается, со второго ритмичного шага счёт идёт).
+  // Шагомер с защитой от тряски рукой
   const STEP_THRESHOLD = 3.2;
   const MAX_SHAKE_DELTA = 14.0;
   const MIN_STEP_INTERVAL_MS = 380;
   const MAX_STEP_INTERVAL_MS = 1600;
-  const STEP_MOVE_PX = 3.5;
 
   let lastMag = null;
   let lastStepTime = 0;
   let pendingCandidateTime = 0;
   let debugTimer = null;
 
-  function moveMarkerAlongPath() {
-    if (currentPath.length <= 1 || currentSegmentIndex >= currentPath.length - 1) return;
+  // Синхронизируем координату маркера строго с пройденными шагами текущего отрезка (stepsInCurrentSegment / seg.steps)
+  function syncMarkerWithSegmentProgress() {
+    if (currentPath.length <= 1 || currentRouteDetails.length === 0) return;
 
-    let remainingMove = STEP_MOVE_PX;
-    while (remainingMove > 0 && currentSegmentIndex < currentPath.length - 1) {
-      const nextNodeId = currentPath[currentSegmentIndex + 1];
-      const nextNode = GRAPH_DATA.nodes[nextNodeId];
-      const dx = nextNode.x - userPos.x;
-      const dy = nextNode.y - userPos.y;
-      const distToNext = Math.hypot(dx, dy);
+    if (currentSegmentIndex >= currentRouteDetails.length) {
+      const lastNode = GRAPH_DATA.nodes[currentPath[currentPath.length - 1]];
+      userPos.x = lastNode.x;
+      userPos.y = lastNode.y;
+      return;
+    }
 
-      // Двигаемся строго вдоль оси текущего отрезка, не срезая к следующей вершине по диагонали
-      if (distToNext <= remainingMove) {
-        userPos.x = nextNode.x;
-        userPos.y = nextNode.y;
-        remainingMove -= distToNext;
+    const seg = currentRouteDetails[currentSegmentIndex];
+    const fromNode = GRAPH_DATA.nodes[seg.from];
+    const toNode = GRAPH_DATA.nodes[seg.to];
+    const totalSegSteps = Math.max(1, seg.steps);
+    const ratio = Math.min(1, stepsInCurrentSegment / totalSegSteps);
+
+    userPos.x = fromNode.x + (toNode.x - fromNode.x) * ratio;
+    userPos.y = fromNode.y + (toNode.y - fromNode.y) * ratio;
+
+    if (stepsInCurrentSegment >= totalSegSteps) {
+      userPos.x = toNode.x;
+      userPos.y = toNode.y;
+      if (currentSegmentIndex < currentRouteDetails.length - 1) {
         currentSegmentIndex++;
+        stepsInCurrentSegment = 0;
       } else {
-        userPos.x += (dx / distToNext) * remainingMove;
-        userPos.y += (dy / distToNext) * remainingMove;
-        remainingMove = 0;
+        currentSegmentIndex = currentRouteDetails.length;
       }
     }
+  }
+
+  function updateTurnBanner() {
+    const banner = document.getElementById('turnStatusBanner');
+    if (!banner) return;
+
+    const absTurn = Math.abs(userPos.turnDelta);
+    const hasTurned = absTurn >= 45;
+
+    if (currentSegmentIndex > 0 && !hasTurned) {
+      banner.className = 'turn-banner';
+      banner.innerText = `По карте ты уже прошёл узел, но по датчику поворота идёшь прямо (${Math.round(userPos.turnDelta)}°) — поверни по маршруту`;
+    } else if (hasTurned) {
+      const dir = userPos.turnDelta > 0 ? 'вправо' : 'влево';
+      banner.className = 'turn-banner ok';
+      banner.innerText = `Зафиксирован поворот ${dir} (${Math.round(absTurn)}°) • Сверься с картой`;
+    } else {
+      banner.className = 'turn-banner ok';
+      banner.innerText = `Курс: прямо (${Math.round(userPos.turnDelta)}°) • Ориентир по датчику поворота сохранён`;
+    }
+  }
+
+  function simulateManualTurn() {
+    if (!isNavigating) {
+      isNavigating = true;
+      document.getElementById('startNavBtn').classList.add('active-nav');
+      document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+    }
+    userPos.turnDelta = (userPos.turnDelta + 90) % 360;
+    if (userPos.turnDelta > 180) userPos.turnDelta -= 360;
+    updateTurnBanner();
   }
 
   function registerStep(sourceLabel) {
@@ -1057,16 +1127,22 @@
       document.getElementById('startNavBtn').classList.add('active-nav');
     }
     userPos.steps++;
-    moveMarkerAlongPath();
+
+    if (currentPath.length > 1 && currentSegmentIndex < currentRouteDetails.length) {
+      stepsInCurrentSegment++;
+      syncMarkerWithSegmentProgress();
+    }
 
     document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
     const debugEl = document.getElementById('sensorDebug');
     if (debugEl) {
-      const reachedGoal = currentPath.length > 1 && currentSegmentIndex >= currentPath.length - 1;
-      debugEl.innerText = reachedGoal
-        ? `Точка назначения достигнута • Шагов: ${userPos.steps} (${sourceLabel})`
-        : `Шагов пройдено: ${userPos.steps} (${sourceLabel})`;
+      const reachedGoal = currentPath.length > 1 && currentSegmentIndex >= currentRouteDetails.length;
+      const segInfo = reachedGoal
+        ? 'Точка назначения достигнута'
+        : `Участок ${Math.min(currentSegmentIndex + 1, currentRouteDetails.length)}/${currentRouteDetails.length}: шаг ${stepsInCurrentSegment}/${currentRouteDetails[currentSegmentIndex]?.steps || 1}`;
+      debugEl.innerText = `${segInfo} • Всего шагов: ${userPos.steps} (${sourceLabel})`;
     }
+    updateTurnBanner();
     drawMap();
   }
 
@@ -1090,7 +1166,6 @@
       debugEl.innerText = `Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
     }
 
-    // Резкая тряска рукой даёт слишком большой скачок — игнорируем
     if (delta > MAX_SHAKE_DELTA) {
       pendingCandidateTime = 0;
       if (debugEl) debugEl.innerText = `Тряска рукой отфильтрована • Шагов: ${userPos.steps}`;
@@ -1099,11 +1174,10 @@
 
     if (delta >= STEP_THRESHOLD) {
       if (lastStepTime > 0 && (now - lastStepTime) < MIN_STEP_INTERVAL_MS) {
-        return; // слишком часто для обычного шага
+        return;
       }
 
       if (lastStepTime === 0 || (now - lastStepTime) > MAX_STEP_INTERVAL_MS) {
-        // Первый шаг после паузы — ждём подтверждения ритма ходьбы
         if (pendingCandidateTime === 0 || (now - pendingCandidateTime) < MIN_STEP_INTERVAL_MS) {
           pendingCandidateTime = now;
           return;
@@ -1123,9 +1197,23 @@
   }
 
   function handleOrientation(event) {
-    if (typeof event.alpha === 'number') {
-      userPos.heading = Math.round((360 - event.alpha) % 360);
+    if (!isNavigating) return;
+    const heading = (typeof event.webkitCompassHeading === 'number')
+      ? event.webkitCompassHeading
+      : (typeof event.alpha === 'number' ? (360 - event.alpha) % 360 : null);
+
+    if (heading === null) return;
+    userPos.heading = Math.round(heading);
+
+    if (userPos.baseHeading === null) {
+      userPos.baseHeading = userPos.heading;
     }
+
+    let diff = userPos.heading - userPos.baseHeading;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    userPos.turnDelta = diff;
+    updateTurnBanner();
   }
 
   async function toggleNavigation() {
@@ -1143,6 +1231,7 @@
             isNavigating = true;
             btn.classList.add('active-nav');
             txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
+            updateTurnBanner();
             drawMap();
             return;
           }
@@ -1163,12 +1252,13 @@
       isNavigating = true;
       btn.classList.add('active-nav');
       txt.innerText = `В пути: ${userPos.steps} шагов (Стоп)`;
-      if (debugEl) debugEl.innerText = 'Иди ровно по коридору или жми «+1 шаг»';
+      updateTurnBanner();
+      if (debugEl) debugEl.innerText = 'Иди по маршруту или жми «+1 шаг» / «Поворот ↻»';
       drawMap();
 
       clearTimeout(debugTimer);
       debugTimer = setTimeout(() => {
-        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди ровно по коридору')) {
+        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди по маршруту')) {
           debugEl.innerText = 'Автодатчик молчит (браузер не отдаёт motion) — жми «+1 шаг»';
         }
       }, 2500);
