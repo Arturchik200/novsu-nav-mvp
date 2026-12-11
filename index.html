@@ -274,6 +274,22 @@
       color: var(--ink);
       cursor: pointer;
     }
+    .block-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fff;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
     .turn-banner {
       border: 1.5px solid var(--warn-border);
@@ -507,7 +523,7 @@
 
     <div class="hero-card">
       <div class="hero-title">Куда идём<br>по корпусу?</div>
-      <p class="hero-sub">Коридор у лестницы на 2 этаже: 4206 слева от выхода, 4207 справа по верхней стене, направо — к 3 корпусу, налево — к 5 корпусу.</p>
+      <p class="hero-sub">Карта разбита на блоки этажей и крыльев: при прохождении узлов активный блок и вид карты меняются шаг за шагом.</p>
     </div>
 
     <div class="search-box">
@@ -551,12 +567,12 @@
     </div>
 
     <div class="quick-strip">
-      <div class="quick-strip-title">Быстрый переход на 2 этаже</div>
+      <div class="quick-strip-title">Быстрый переход по блокам</div>
       <div class="quick-rooms" style="margin-top:0;">
         <button class="chip-btn" type="button" onclick="quickGoTo('aud_4207')">Ауд. 4207</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('aud_4206')">Ауд. 4206</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('wing3_2')">Вправо в 3 корпус</button>
-        <button class="chip-btn" type="button" onclick="quickGoTo('wing5_2')">Влево в 5 корпус</button>
+        <button class="chip-btn" type="button" onclick="quickGoTo('wardrobe_4')">Влево в 5 корпус</button>
       </div>
     </div>
   </div>
@@ -581,8 +597,12 @@
 
     <div class="map-box">
       <div class="distance-badge" id="routeSummary">~10 шагов • ~7 сек.</div>
-      <button class="zoom-badge" type="button" id="zoomToggleBtn" onclick="toggleZoomMode()">Фокус: маршрут</button>
-      <canvas id="mapCanvas" width="380" height="295"></canvas>
+      <button class="zoom-badge" type="button" id="zoomToggleBtn" onclick="toggleZoomMode()">Блок: авто</button>
+      <canvas id="mapCanvas" width="380" height="305"></canvas>
+      <div class="block-caption">
+        <span id="activeBlockName">Блок: Центральный коридор 2 этажа</span>
+        <span id="activeBlockProgress">Узел 1/2</span>
+      </div>
     </div>
 
     <div class="turn-banner ok" id="turnStatusBanner">
@@ -658,10 +678,11 @@
       Входы открыты в корпусах: <b>1, 2, 4</b>.
     </div>
     <div class="info-box">
-      <strong>Узел у лестницы на 2 этаже:</strong><br>
-      • Выход из блока <b>ЛЕСТНИЦА</b> ведёт в широкий коридор.<br>
-      • Слева от лестницы — <b>4206</b>, вверху справа по коридору — <b>4207</b>.<br>
-      • Направо по коридору номера уменьшаются в сторону <b>3 корпуса</b>; налево — путь в сторону <b>5 корпуса</b>.
+      <strong>Блоки карты на 2 этаже:</strong><br>
+      • <b>Блок лестницы и входа</b> — марш между этажами и выход в коридор.<br>
+      • <b>Центральный блок 2 этажа</b> — узел у лестницы, аудитории 4206, 4206а и 4207.<br>
+      • <b>Крыло к 5 корпусу</b> — проход налево по коридору.<br>
+      • <b>Крыло к 3 корпусу</b> — проход направо по коридору.
     </div>
   </div>
 
@@ -689,27 +710,63 @@
 </div>
 
 <script>
+  // Отдельные блоки карты с координатами камер и набором ориентиров
+  const MAP_BLOCKS = {
+    block_entry4: {
+      id: 'block_entry4',
+      title: 'Блок: Лестница и вход 4 корпуса',
+      camX: 195,
+      camY: 205,
+      scale: 1.25,
+      rooms: ['stairs_2', 'entry_4']
+    },
+    block_hub2: {
+      id: 'block_hub2',
+      title: 'Блок: Центральный коридор 2 этажа',
+      camX: 195,
+      camY: 128,
+      scale: 1.2,
+      rooms: ['corridor_c', 'aud_4206', 'aud_4206a', 'aud_4207']
+    },
+    block_wing5: {
+      id: 'block_wing5',
+      title: 'Блок: Крыло влево к 5 корпусу',
+      camX: 78,
+      camY: 115,
+      scale: 1.32,
+      rooms: ['wing5_2', 'wardrobe_4', 'aud_4206']
+    },
+    block_wing3: {
+      id: 'block_wing3',
+      title: 'Блок: Крыло вправо к 3 корпусу',
+      camX: 308,
+      camY: 118,
+      scale: 1.32,
+      rooms: ['aud_4207', 'wing3_2']
+    }
+  };
+
   const GRAPH_DATA = {
     nodes: {
-      corridor_c: { x: 195, y: 124, label: 'Узел у лестницы',   sub: 'Корпус 4 • 2 этаж',             category: 'room',    align: 'center', dx: 0,   dy: -20 },
-      aud_4206:   { x: 92,  y: 172, label: '4206',              sub: 'Слева от лестницы на стене',    category: 'room',    align: 'center', dx: -24, dy: 4 },
-      aud_4206a:  { x: 124, y: 172, label: '4206а',             sub: 'Рядом с 4206 на стене',         category: 'room',    align: 'center', dx: 0,   dy: 15 },
-      aud_4207:   { x: 300, y: 82,  label: '4207',              sub: 'Справа вверху по коридору',     category: 'room',    align: 'center', dx: 0,   dy: -12 },
-      wing3_2:    { x: 342, y: 124, label: 'Направо в 3 корпус',sub: 'Номера уменьшаются к 3 корпусу',category: 'room',    align: 'right',  dx: 12,  dy: 4 },
-      wing5_2:    { x: 42,  y: 124, label: 'Налево в 5 корпус', sub: 'Путь в сторону 5 корпуса',      category: 'room',    align: 'left',   dx: -12, dy: 4 },
-      stairs_2:   { x: 195, y: 196, label: 'Выход с лестницы',  sub: 'Корпус 4 • 2 этаж',             category: 'room',    align: 'center', dx: 0,   dy: -8 },
-      entry_4:    { x: 195, y: 232, label: 'Вход в 4 корпус',   sub: '1 этаж • подъём на 2 этаж',     category: 'service', align: 'center', dx: 0,   dy: -10 },
-      wardrobe_4: { x: 42,  y: 84,  label: 'Гардероб и проход', sub: 'Крыло в сторону 5 корпуса',     category: 'service', align: 'left',   dx: -12, dy: -6 }
+      entry_4:    { x: 195, y: 236, label: 'Вход 4 корпус',     sub: '1 этаж • подъём на 2 этаж',      category: 'service', block: 'block_entry4', align: 'center', dx: 0,   dy: -10 },
+      stairs_2:   { x: 195, y: 192, label: 'Лестница 2 этаж',   sub: 'Выход из лестничного блока',     category: 'room',    block: 'block_entry4', align: 'center', dx: 0,   dy: -10 },
+      corridor_c: { x: 195, y: 126, label: 'Узел у лестницы',   sub: '2 этаж • широкий коридор',       category: 'room',    block: 'block_hub2',   align: 'center', dx: 0,   dy: -18 },
+      aud_4206:   { x: 96,  y: 168, label: '4206',              sub: 'Слева от лестницы на стене',     category: 'room',    block: 'block_hub2',   align: 'center', dx: -22, dy: 4 },
+      aud_4206a:  { x: 128, y: 168, label: '4206а',             sub: 'Рядом с 4206 на стене',          category: 'room',    block: 'block_hub2',   align: 'center', dx: 0,   dy: 14 },
+      aud_4207:   { x: 294, y: 86,  label: '4207',              sub: 'Справа вверху по коридору',      category: 'room',    block: 'block_hub2',   align: 'center', dx: 0,   dy: -11 },
+      wing5_2:    { x: 64,  y: 126, label: 'Коридор 5 корпус',  sub: 'Путь налево к 5 корпусу',        category: 'room',    block: 'block_wing5',  align: 'center', dx: 0,   dy: -14 },
+      wardrobe_4: { x: 44,  y: 86,  label: 'Проход 5 корпус',   sub: 'Дальнее крыло к 5 корпусу',      category: 'service', block: 'block_wing5',  align: 'left',   dx: -8,  dy: -6 },
+      wing3_2:    { x: 342, y: 126, label: 'Коридор 3 корпус',  sub: 'Направо — к 3 корпусу',          category: 'room',    block: 'block_wing3',  align: 'right',  dx: 10,  dy: 4 }
     },
     edges: [
-      { from: 'entry_4',     to: 'stairs_2',   steps: 15, hint: 'Поднимитесь по лестнице на 2 этаж' },
-      { from: 'stairs_2',    to: 'corridor_c', steps: 4,  hint: 'Выйдите с лестницы в широкий коридор' },
-      { from: 'corridor_c',  to: 'aud_4206a',  steps: 5,  hint: 'Пройдите влево к двери 4206а' },
-      { from: 'aud_4206a',   to: 'aud_4206',   steps: 3,  hint: 'Пройдите левее вдоль нижней стены к 4206' },
-      { from: 'corridor_c',  to: 'aud_4207',   steps: 10, hint: 'Пройдите вправо и вверх по коридору к 4207' },
-      { from: 'aud_4207',    to: 'wing3_2',    steps: 6,  hint: 'Идите направо — номера уменьшаются к 3 корпусу' },
-      { from: 'corridor_c',  to: 'wing5_2',    steps: 12, hint: 'Идите налево по коридору в сторону 5 корпуса' },
-      { from: 'wing5_2',     to: 'wardrobe_4', steps: 6,  hint: 'Пройдите вдоль дальнего прохода к 5 корпусу' }
+      { from: 'entry_4',    to: 'stairs_2',   steps: 10, hint: 'Поднимитесь по лестнице на 2 этаж' },
+      { from: 'stairs_2',   to: 'corridor_c', steps: 4,  hint: 'Выйдите с лестницы в широкий коридор' },
+      { from: 'corridor_c', to: 'aud_4206a',  steps: 4,  hint: 'Пройдите влево к двери 4206а' },
+      { from: 'aud_4206a',  to: 'aud_4206',   steps: 3,  hint: 'Пройдите левее вдоль нижней стены к 4206' },
+      { from: 'corridor_c', to: 'aud_4207',   steps: 8,  hint: 'Пройдите вправо и вверх по коридору к 4207' },
+      { from: 'aud_4207',   to: 'wing3_2',    steps: 5,  hint: 'Идите направо в сторону 3 корпуса' },
+      { from: 'corridor_c', to: 'wing5_2',    steps: 8,  hint: 'Идите налево по коридору в сторону 5 корпуса' },
+      { from: 'wing5_2',    to: 'wardrobe_4', steps: 5,  hint: 'Пройдите дальше вдоль прохода к 5 корпусу' }
     ]
   };
 
@@ -719,17 +776,63 @@
   let stepsInCurrentSegment = 0;
   let currentRouteDetails = [];
   let isNavigating = false;
-  let focusMode = true;
-  let userPos = { x: 195, y: 124, heading: 0, baseHeading: null, turnDelta: 0, steps: 0 };
+  let autoBlockSwitch = true;
+  let manualBlockId = 'block_hub2';
+  let userPos = { x: 195, y: 126, heading: 0, baseHeading: null, turnDelta: 0, steps: 0 };
 
   const startSelect = document.getElementById('startRoom');
   const targetSelect = document.getElementById('targetRoom');
   const canvas = document.getElementById('mapCanvas');
   const ctx = canvas.getContext('2d');
 
+  function getCurrentBlock() {
+    if (!autoBlockSwitch && MAP_BLOCKS[manualBlockId]) {
+      return MAP_BLOCKS[manualBlockId];
+    }
+
+    // Если идем по сегменту и уже прошли половину шагов — переключаемся на блок следующего узла
+    if (currentPath.length > 1 && currentSegmentIndex < currentRouteDetails.length) {
+      const seg = currentRouteDetails[currentSegmentIndex];
+      const halfSteps = Math.max(1, Math.ceil(seg.steps * 0.5));
+      const activeNodeId = stepsInCurrentSegment >= halfSteps ? seg.to : seg.from;
+      const nodeBlockId = GRAPH_DATA.nodes[activeNodeId]?.block;
+      if (nodeBlockId && MAP_BLOCKS[nodeBlockId]) {
+        return MAP_BLOCKS[nodeBlockId];
+      }
+    }
+
+    // Иначе подбираем блок ближайшего к userPos узла
+    let nearestBlock = MAP_BLOCKS.block_hub2;
+    let bestDist = Infinity;
+    Object.values(GRAPH_DATA.nodes).forEach(n => {
+      const d = Math.hypot(n.x - userPos.x, n.y - userPos.y);
+      if (d < bestDist && MAP_BLOCKS[n.block]) {
+        bestDist = d;
+        nearestBlock = MAP_BLOCKS[n.block];
+      }
+    });
+    return nearestBlock;
+  }
+
   function toggleZoomMode() {
-    focusMode = !focusMode;
-    document.getElementById('zoomToggleBtn').innerText = focusMode ? 'Фокус: маршрут' : 'Обзор: шире';
+    const order = ['auto', 'block_entry4', 'block_hub2', 'block_wing5', 'block_wing3'];
+    const currentState = autoBlockSwitch ? 'auto' : manualBlockId;
+    const nextState = order[(order.indexOf(currentState) + 1) % order.length];
+
+    if (nextState === 'auto') {
+      autoBlockSwitch = true;
+      document.getElementById('zoomToggleBtn').innerText = 'Блок: авто';
+    } else {
+      autoBlockSwitch = false;
+      manualBlockId = nextState;
+      const labels = {
+        block_entry4: 'Блок: лестница',
+        block_hub2: 'Блок: центр 2 эт.',
+        block_wing5: 'Блок: 5 корпус',
+        block_wing3: 'Блок: 3 корпус'
+      };
+      document.getElementById('zoomToggleBtn').innerText = labels[nextState];
+    }
     drawMap();
   }
 
@@ -891,7 +994,7 @@
       if (numMatch) {
         const num = parseInt(numMatch[0], 10);
         if (num >= 3200 && num < 3300) matchedNodeId = 'wing3_2';
-        else if (num >= 5200 && num < 5300) matchedNodeId = 'wing5_2';
+        else if (num >= 5200 && num < 5300) matchedNodeId = 'wardrobe_4';
         else if (num >= 4200 && num < 4300) {
           if (num <= 4205) matchedNodeId = 'wing3_2';
           else if (num >= 4208) matchedNodeId = 'wing5_2';
@@ -1078,37 +1181,64 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
 
-    const startNode = GRAPH_DATA.nodes[startSelect.value] || GRAPH_DATA.nodes.corridor_c;
-    const targetNode = GRAPH_DATA.nodes[targetSelect.value] || GRAPH_DATA.nodes.aud_4207;
+    const activeBlock = getCurrentBlock();
+    const blockNameEl = document.getElementById('activeBlockName');
+    const blockProgEl = document.getElementById('activeBlockProgress');
+    if (blockNameEl) blockNameEl.innerText = activeBlock.title;
+    if (blockProgEl) {
+      const totalNodes = Math.max(1, currentPath.length);
+      const passedNodes = Math.min(totalNodes, currentSegmentIndex + 1);
+      blockProgEl.innerText = `Узел ${passedNodes}/${totalNodes}`;
+    }
 
-    const focusX = focusMode ? (startNode.x * 0.45 + userPos.x * 0.25 + targetNode.x * 0.30) : 195;
-    const focusY = focusMode ? (startNode.y * 0.45 + userPos.y * 0.25 + targetNode.y * 0.30) : 162;
-    const scale = focusMode ? 1.15 : 0.96;
+    const camX = activeBlock.camX;
+    const camY = activeBlock.camY;
+    const scale = activeBlock.scale;
 
-    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.translate(canvas.width / 2, (canvas.height - 26) / 2);
     ctx.scale(scale, scale);
-    ctx.translate(-focusX, -focusY);
+    ctx.translate(-camX, -camY);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(25, 76, 335, 102);
+    // 1. Фон всех блоков здания (неактивные приглушены)
+    // Блок крыла 5 корпуса (слева)
+    ctx.fillStyle = activeBlock.id === 'block_wing5' ? '#eff6ff' : '#f1f5f9';
+    ctx.fillRect(25, 76, 127, 102);
 
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(152, 178, 86, 94);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    // Центральный блок 2 этажа
+    ctx.fillStyle = activeBlock.id === 'block_hub2' ? '#eff6ff' : '#f8fafc';
+    ctx.fillRect(152, 76, 118, 102);
 
-    ctx.beginPath();
-    ctx.moveTo(152, 178);
-    ctx.lineTo(152, 272);
-    ctx.lineTo(238, 272);
-    ctx.lineTo(238, 178);
-    ctx.stroke();
+    // Блок крыла 3 корпуса (справа)
+    ctx.fillStyle = activeBlock.id === 'block_wing3' ? '#eff6ff' : '#f1f5f9';
+    ctx.fillRect(270, 76, 90, 102);
 
+    // Блок лестницы и входа
+    ctx.fillStyle = activeBlock.id === 'block_entry4' ? '#eff6ff' : '#f1f5f9';
+    ctx.fillRect(152, 178, 86, 96);
+
+    // Границы блоков пунктиром
+    ctx.save();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(152, 76, 118, 102);
+    ctx.strokeRect(270, 76, 90, 102);
+    ctx.restore();
+
+    // Подсветка активного блока
+    ctx.save();
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.4;
+    if (activeBlock.id === 'block_entry4') ctx.strokeRect(153, 179, 84, 93);
+    else if (activeBlock.id === 'block_hub2') ctx.strokeRect(153, 77, 116, 100);
+    else if (activeBlock.id === 'block_wing5') ctx.strokeRect(26, 77, 125, 100);
+    else if (activeBlock.id === 'block_wing3') ctx.strokeRect(271, 77, 88, 100);
+    ctx.restore();
+
+    // Ступени лестницы
     ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 1.3;
-    for (let sy = 194; sy <= 238; sy += 11) {
+    for (let sy = 192; sy <= 236; sy += 11) {
       ctx.beginPath();
       ctx.moveTo(160, sy);
       ctx.lineTo(230, sy);
@@ -1116,10 +1246,11 @@
     }
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 11.5px sans-serif';
+    ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ЛЕСТНИЦА', 195, 263);
+    ctx.fillText('ЛЕСТНИЦА', 195, 265);
 
+    // Стены коридора и лестничного блока
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2.8;
 
@@ -1138,13 +1269,22 @@
     ctx.lineTo(360, 178);
     ctx.stroke();
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('← 5 корпус', 30, 94);
-    ctx.textAlign = 'right';
-    ctx.fillText('3 корпус →', 355, 168);
+    ctx.beginPath();
+    ctx.moveTo(152, 178);
+    ctx.lineTo(152, 274);
+    ctx.lineTo(238, 274);
+    ctx.lineTo(238, 178);
+    ctx.stroke();
 
+    // Направления корпусов
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 9.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('← 5 корпус', 30, 92);
+    ctx.textAlign = 'right';
+    ctx.fillText('3 корпус →', 355, 169);
+
+    // Линия маршрута
     if (currentPath.length > 1) {
       ctx.save();
       ctx.strokeStyle = '#2563eb';
@@ -1168,12 +1308,13 @@
       }
     }
 
+    // Точки и подписи текущего активного блока + старт/цель
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
-      const isKeyRoom = (id === 'aud_4206' || id === 'aud_4207');
+      const inActiveBlock = activeBlock.rooms.includes(id);
       const isStart = (id === startSelect.value);
       const isTarget = (id === targetSelect.value);
 
-      if (!isKeyRoom && !isStart && !isTarget) return;
+      if (!inActiveBlock && !isStart && !isTarget) return;
 
       if (isTarget) {
         ctx.fillStyle = '#0f172a';
@@ -1187,27 +1328,27 @@
         ctx.beginPath();
         ctx.arc(node.x, node.y, 5.5, 0, Math.PI * 2);
         ctx.fill();
-      } else if (isKeyRoom) {
+      } else {
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.arc(node.x, node.y, 5, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.font = 'bold 11.5px sans-serif';
+      ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = node.align || 'center';
       const tx = node.x + (node.dx || 0);
       const ty = node.y + (node.dy || 0);
 
       ctx.lineWidth = 4;
       ctx.strokeStyle = 'rgba(255,255,255,0.96)';
-      const titleText = isStart && !isKeyRoom ? `Старт: ${node.label}` : node.label;
-      ctx.strokeText(titleText, tx, ty);
+      ctx.strokeText(node.label, tx, ty);
 
       ctx.fillStyle = isStart ? '#15803d' : '#0f172a';
-      ctx.fillText(titleText, tx, ty);
+      ctx.fillText(node.label, tx, ty);
     });
 
+    // Позиция пользователя
     ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
     ctx.beginPath();
     ctx.arc(userPos.x, userPos.y, 12, 0, Math.PI * 2);
