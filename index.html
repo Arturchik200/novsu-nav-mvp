@@ -17,9 +17,6 @@
       --ok-bg: #f0fdf4;
       --ok-border: #22c55e;
       --ok-text: #166534;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
-      --warn-text: #92400e;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -52,8 +49,7 @@
       justify-content: space-between;
       padding: 13px 18px;
       border-bottom: 1px solid #e2e8f0;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
       position: sticky;
       top: 0;
       z-index: 15;
@@ -71,7 +67,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      line-height: 1;
     }
     .brand-logo {
       display: flex;
@@ -79,7 +74,6 @@
       gap: 9px;
       font-weight: 800;
       font-size: 18px;
-      letter-spacing: -0.02em;
     }
     .brand-badge {
       font-size: 10px;
@@ -108,7 +102,7 @@
     .screen {
       display: none;
       flex: 1;
-      padding: 16px 18px 88px;
+      padding: 16px 18px 86px;
       overflow-y: auto;
     }
     .screen.active { display: block; }
@@ -136,11 +130,10 @@
       box-shadow: 0 10px 24px rgba(30, 58, 138, 0.2);
     }
     .hero-title {
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 800;
-      line-height: 1.12;
+      line-height: 1.15;
       margin: 0 0 8px;
-      letter-spacing: -0.02em;
     }
     .hero-sub { font-size: 13px; color: #dbeafe; line-height: 1.4; margin: 0; }
 
@@ -222,18 +215,42 @@
     .result-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .result-arrow { font-size: 18px; color: var(--muted); font-weight: 600; }
 
-    .route-selectors {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    /* Блок выбора Откуда / Куда */
+    .route-card-select {
+      background: var(--surface-soft);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin-bottom: 10px;
+    }
+    .select-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot-from {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+    }
+    .dot-to {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
     }
     .mini-select {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       padding: 8px 10px;
-      font-size: 12.5px;
-      background: var(--surface-soft);
+      font-size: 13.5px;
+      background: #fff;
       font-weight: 600;
       width: 100%;
       color: var(--ink);
@@ -244,11 +261,12 @@
       border-radius: 16px;
       overflow: hidden;
       background: #ffffff;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       position: relative;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
     canvas { width: 100%; display: block; }
+
     .distance-badge {
       position: absolute;
       top: 10px;
@@ -259,53 +277,45 @@
       padding: 5px 10px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: var(--ink);
     }
-    .zoom-badge {
+
+    .floor-switcher {
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      background: rgba(241, 245, 249, 0.96);
       border: 1px solid #cbd5e1;
       border-radius: 9px;
-      padding: 4px 9px;
-      font-size: 11px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .floor-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--muted);
       cursor: pointer;
     }
-    .block-caption {
-      position: absolute;
-      bottom: 8px;
-      left: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.86);
+    .floor-btn.active {
+      background: var(--primary);
       color: #fff;
-      border-radius: 9px;
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
     }
 
-    .turn-banner {
-      border: 1.5px solid var(--warn-border);
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
+    .live-hint-box {
+      background: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      color: var(--ok-text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
       margin-bottom: 12px;
       line-height: 1.35;
-    }
-    .turn-banner.ok {
-      border-color: var(--ok-border);
-      background: var(--ok-bg);
-      color: var(--ok-text);
     }
 
     .steps-wireframe {
@@ -314,7 +324,7 @@
       margin: 0 0 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .steps-wireframe li {
       display: flex;
@@ -326,6 +336,10 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 8px 10px;
+    }
+    .steps-wireframe li.active-step {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
     .step-num {
       width: 22px;
@@ -341,12 +355,31 @@
       flex-shrink: 0;
       margin-top: 1px;
     }
-
-    .nav-actions {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 7px;
+    .steps-wireframe li.active-step .step-num {
+      background: var(--primary);
     }
+
+    .btn-primary-big {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary-big.running {
+      background: #0f172a;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    }
+
     .btn-wireframe {
       width: 100%;
       border: 1.5px solid var(--ink);
@@ -362,53 +395,34 @@
       gap: 6px;
       cursor: pointer;
     }
-    .btn-wireframe.active-nav {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-step-plus {
-      border: 1.5px solid #cbd5e1;
-      background: #f1f5f9;
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 11px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-step-plus:active { background: #e2e8f0; }
 
     .btn-reroute {
       width: 100%;
       margin-top: 10px;
-      border: 1.5px solid #93c5fd;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border-radius: 13px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 999px;
       padding: 11px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
-    .sensor-debug {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
+
+    .helper-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
     }
     .lost-link {
-      display: block;
-      text-align: center;
-      margin-top: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
       text-decoration: underline;
       background: none;
       border: none;
-      width: 100%;
       cursor: pointer;
+      padding: 0;
     }
 
     .location-card {
@@ -466,7 +480,6 @@
       margin-top: auto;
       width: 100%;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-around;
@@ -505,7 +518,7 @@
         <span class="brand-badge">MVP</span>
       </div>
     </div>
-    <button class="icon-btn" onclick="openScreen('start')" title="Фото таблички и выбор точки">
+    <button class="icon-btn" onclick="openScreen('start')" title="Уточнить местоположение">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
@@ -518,19 +531,19 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2">
         <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>
       </svg>
-      <span id="currentStartBadge">Вы здесь: Узел у лестницы</span>
+      <span id="currentStartBadge">Вы здесь: Вход 4 корпус • 1 этаж</span>
     </div>
 
     <div class="hero-card">
       <div class="hero-title">Куда идём<br>по корпусу?</div>
-      <p class="hero-sub">Карта разбита на блоки этажей и крыльев: при прохождении узлов активный блок и вид карты меняются шаг за шагом.</p>
+      <p class="hero-sub">Выбери нужную аудиторию или гардероб — навигатор сам проведёт по 1 и 2 этажу.</p>
     </div>
 
     <div class="search-box">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2">
         <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
       </svg>
-      <input type="text" id="homeSearchInput" placeholder="Поиск аудитории: 4206, 4207..." oninput="handleSearchInput(this.value)">
+      <input type="text" id="homeSearchInput" placeholder="Введи номер: 4206, 4207, гардероб..." oninput="handleSearchInput(this.value)">
     </div>
 
     <div class="tiles-grid">
@@ -545,7 +558,7 @@
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.9">
           <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
         </svg>
-        <span class="tile-label">Службы</span>
+        <span class="tile-label">Гардероб и вход</span>
       </button>
 
       <button class="tile-card" onclick="openScreen('start')">
@@ -562,111 +575,113 @@
           <line x1="12" y1="11" x2="12" y2="16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="12" cy="7.5" r="1.2" fill="#fff"/>
         </svg>
-        <span class="tile-label">Информация</span>
+        <span class="tile-label">Справка</span>
       </button>
     </div>
 
     <div class="quick-strip">
-      <div class="quick-strip-title">Быстрый переход по блокам</div>
+      <div class="quick-strip-title">Популярные маршруты</div>
       <div class="quick-rooms" style="margin-top:0;">
+        <button class="chip-btn" type="button" onclick="quickGoTo('wardrobe_1')">Гардероб</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('aud_4207')">Ауд. 4207</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('aud_4206')">Ауд. 4206</button>
-        <button class="chip-btn" type="button" onclick="quickGoTo('wing3_2')">Вправо в 3 корпус</button>
-        <button class="chip-btn" type="button" onclick="quickGoTo('wardrobe_4')">Влево в 5 корпус</button>
+        <button class="chip-btn" type="button" onclick="quickGoTo('wing3_2')">В 3 корпус</button>
+        <button class="chip-btn" type="button" onclick="quickGoTo('wing5_2')">В 5 корпус</button>
       </div>
     </div>
   </div>
 
-  <!-- РЕЗУЛЬТАТЫ ПОИСКА -->
+  <!-- СПИСОК ТОЧЕК -->
   <div class="screen" id="screen-list">
     <div class="search-box" style="margin-bottom: 8px;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
         <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
       </svg>
-      <input type="text" id="listSearchInput" placeholder="Фильтр по названию..." oninput="renderPlaceList(currentCategoryFilter, this.value)">
+      <input type="text" id="listSearchInput" placeholder="Поиск по названию..." oninput="renderPlaceList(currentCategoryFilter, this.value)">
     </div>
     <div class="result-list" id="placeListContainer"></div>
   </div>
 
   <!-- МАРШРУТ -->
   <div class="screen" id="screen-route">
-    <div class="route-selectors">
-      <select class="mini-select" id="startRoom" onchange="onRouteSelectChange()"></select>
-      <select class="mini-select" id="targetRoom" onchange="onRouteSelectChange()"></select>
-    </div>
-
-    <div class="map-box">
-      <div class="distance-badge" id="routeSummary">~10 шагов • ~7 сек.</div>
-      <button class="zoom-badge" type="button" id="zoomToggleBtn" onclick="toggleZoomMode()">Блок: авто</button>
-      <canvas id="mapCanvas" width="380" height="305"></canvas>
-      <div class="block-caption">
-        <span id="activeBlockName">Блок: Центральный коридор 2 этажа</span>
-        <span id="activeBlockProgress">Узел 1/2</span>
+    <div class="route-card-select">
+      <div class="select-row">
+        <span class="dot-from"></span>
+        <select class="mini-select" id="startRoom" onchange="onRouteSelectChange()"></select>
+      </div>
+      <div class="select-row">
+        <span class="dot-to"></span>
+        <select class="mini-select" id="targetRoom" onchange="onRouteSelectChange()"></select>
       </div>
     </div>
 
-    <div class="turn-banner ok" id="turnStatusBanner">
-      Курс: прямо • Ориентир по датчику поворота сохранён
+    <div class="map-box">
+      <div class="distance-badge" id="routeSummary">~15 шагов</div>
+      <div class="floor-switcher">
+        <button type="button" class="floor-btn active" id="floorBtn1" onclick="setViewingFloor(1)">1 этаж</button>
+        <button type="button" class="floor-btn" id="floorBtn2" onclick="setViewingFloor(2)">2 этаж</button>
+      </div>
+      <canvas id="mapCanvas" width="380" height="295"></canvas>
+    </div>
+
+    <div class="live-hint-box" id="liveInstructionBox">
+      Нажми «Поехали» — навигатор сам поведёт тебя по шагам
     </div>
 
     <ul class="steps-wireframe" id="routeInstructions"></ul>
 
-    <div class="nav-actions">
-      <button class="btn-wireframe" id="startNavBtn" onclick="toggleNavigation()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-        </svg>
-        <span id="startNavText">Начать маршрут</span>
-      </button>
-      <button class="btn-step-plus" type="button" onclick="registerStep('ручной')">+1 шаг</button>
-      <button class="btn-step-plus" type="button" onclick="simulateManualTurn()">Поворот ↻</button>
-    </div>
-
-    <button class="btn-reroute" type="button" onclick="openScreen('start')">
-      Сбился с маршрута? Сфоткать табличку рядом
+    <button class="btn-primary-big" id="startNavBtn" onclick="toggleNavigation()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+      </svg>
+      <span id="startNavText">Поехали</span>
     </button>
 
-    <div class="sensor-debug" id="sensorDebug">Шагомер выключен</div>
-    <button class="lost-link" onclick="openScreen('start')">Выбрать другую точку старта</button>
+    <button class="btn-reroute" type="button" onclick="openScreen('start')">
+      Сбился? Сфоткай табличку рядом
+    </button>
+
+    <div class="helper-links">
+      <button type="button" class="lost-link" onclick="registerStep('тест')">Сделать шаг без ходьбы</button>
+    </div>
   </div>
 
-  <!-- ЛОКАЦИЯ / СБИЛСЯ С МАРШРУТА (ФОТО ТАБЛИЧКИ) -->
+  <!-- УТОЧНИТЬ ГДЕ Я (ФОТО ТАБЛИЧКИ) -->
   <div class="screen" id="screen-start">
     <div class="location-card">
-      <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">Текущая точка старта:</div>
-      <div style="font-size: 17px; font-weight: 800;" id="startScreenPoint">Узел у лестницы</div>
-      <div style="font-size: 12.5px; color: var(--muted); margin-top: 3px;" id="startScreenFloor">Корпус 4 • 2 этаж</div>
+      <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">Сейчас ты здесь:</div>
+      <div style="font-size: 17px; font-weight: 800;" id="startScreenPoint">Вход 4 корпус</div>
+      <div style="font-size: 12.5px; color: var(--muted); margin-top: 3px;" id="startScreenFloor">1 этаж</div>
     </div>
 
     <div class="photo-box">
       <div style="font-weight: 800; font-size: 15px; margin-bottom: 5px;">Сфоткай номер аудитории рядом</div>
       <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.35;">
-        У лестницы на 2 этаже: слева от выхода — 4206, вверху справа — 4207. Направо номера уменьшаются к 3 корпусу, налево — путь к 5 корпусу.
+        На 1 этаже находится вход и гардероб. На 2 этаже у лестницы: слева 4206, вверху справа 4207.
       </div>
 
       <input type="file" id="signPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleSignPhoto(event)">
       <button class="btn-wireframe" type="button" onclick="document.getElementById('signPhotoInput').click()">
-        Сделать фото или выбрать кадр
+        Сделать фото таблички
       </button>
 
       <div style="margin-top: 10px; display: flex; gap: 8px;">
-        <input type="text" id="roomSignInput" placeholder="Номер аудитории: 4207, 4206, 4206а..." style="flex:1; border:1.5px solid #cbd5e1; border-radius:11px; padding:8px 10px; font-size:13px; background:#fff;">
-        <button class="btn-step-plus" type="button" onclick="applyRoomSign(document.getElementById('roomSignInput').value)">Перестроить</button>
+        <input type="text" id="roomSignInput" placeholder="Введи номер: 4207, 4206..." style="flex:1; border:1.5px solid #cbd5e1; border-radius:11px; padding:8px 10px; font-size:13px; background:#fff;">
+        <button class="chip-btn" type="button" style="border-radius:11px; font-weight:700;" onclick="applyRoomSign(document.getElementById('roomSignInput').value)">Найти</button>
       </div>
 
       <div class="quick-rooms">
+        <button class="chip-btn" type="button" onclick="applyRoomSign('гардероб')">Гардероб</button>
         <button class="chip-btn" type="button" onclick="applyRoomSign('4207')">4207</button>
         <button class="chip-btn" type="button" onclick="applyRoomSign('4206')">4206</button>
         <button class="chip-btn" type="button" onclick="applyRoomSign('4206а')">4206а</button>
-        <button class="chip-btn" type="button" onclick="applyRoomSign('4203')">4203 → 3 корпус</button>
-        <button class="chip-btn" type="button" onclick="applyRoomSign('4210')">4210 → 5 корпус</button>
       </div>
 
       <img id="signPhotoPreview" class="photo-preview" alt="Фото таблички">
       <div id="photoStatus" style="font-size:12px; color:var(--primary-dark); margin-top:8px; font-weight:700;"></div>
     </div>
 
-    <div style="font-weight: 700; margin-bottom: 6px; font-size: 14px;">Или отметь ориентир вручную:</div>
+    <div style="font-weight: 700; margin-bottom: 6px; font-size: 14px;">Или выбери место из списка:</div>
     <div class="result-list" id="calibrateList"></div>
   </div>
 
@@ -675,14 +690,12 @@
     <div class="info-box">
       <strong>Главный корпус НовГУ</strong><br>
       Адрес: ул. Большая Санкт-Петербургская, д. 41<br>
-      Входы открыты в корпусах: <b>1, 2, 4</b>.
+      Открытые входы: <b>1, 2, 4 корпуса</b>.
     </div>
     <div class="info-box">
-      <strong>Блоки карты на 2 этаже:</strong><br>
-      • <b>Блок лестницы и входа</b> — марш между этажами и выход в коридор.<br>
-      • <b>Центральный блок 2 этажа</b> — узел у лестницы, аудитории 4206, 4206а и 4207.<br>
-      • <b>Крыло к 5 корпусу</b> — проход налево по коридору.<br>
-      • <b>Крыло к 3 корпусу</b> — проход направо по коридору.
+      <strong>Этажи 4 корпуса:</strong><br>
+      • <b>1 этаж:</b> вход в 4 корпус, гардероб и лестница наверх.<br>
+      • <b>2 этаж:</b> выход с лестницы в широкий коридор, слева 4206 и 4206а, справа 4207, далее переход в 3 и 5 корпуса.
     </div>
   </div>
 
@@ -698,75 +711,49 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>
       </svg>
-      <span>Карта</span>
+      <span>Маршрут</span>
     </button>
     <button class="nav-tab" id="tab-start" onclick="openScreen('start')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
-      <span>Локация</span>
+      <span>Где я</span>
     </button>
   </div>
 </div>
 
 <script>
-  // Отдельные блоки карты с координатами камер и набором ориентиров
-  const MAP_BLOCKS = {
-    block_entry4: {
-      id: 'block_entry4',
-      title: 'Блок: Лестница и вход 4 корпуса',
-      camX: 195,
-      camY: 205,
-      scale: 1.25,
-      rooms: ['stairs_2', 'entry_4']
-    },
-    block_hub2: {
-      id: 'block_hub2',
-      title: 'Блок: Центральный коридор 2 этажа',
-      camX: 195,
-      camY: 128,
-      scale: 1.2,
-      rooms: ['corridor_c', 'aud_4206', 'aud_4206a', 'aud_4207']
-    },
-    block_wing5: {
-      id: 'block_wing5',
-      title: 'Блок: Крыло влево к 5 корпусу',
-      camX: 78,
-      camY: 115,
-      scale: 1.32,
-      rooms: ['wing5_2', 'wardrobe_4', 'aud_4206']
-    },
-    block_wing3: {
-      id: 'block_wing3',
-      title: 'Блок: Крыло вправо к 3 корпусу',
-      camX: 308,
-      camY: 118,
-      scale: 1.32,
-      rooms: ['aud_4207', 'wing3_2']
-    }
-  };
-
   const GRAPH_DATA = {
     nodes: {
-      entry_4:    { x: 195, y: 236, label: 'Вход 4 корпус',     sub: '1 этаж • подъём на 2 этаж',      category: 'service', block: 'block_entry4', align: 'center', dx: 0,   dy: -10 },
-      stairs_2:   { x: 195, y: 192, label: 'Лестница 2 этаж',   sub: 'Выход из лестничного блока',     category: 'room',    block: 'block_entry4', align: 'center', dx: 0,   dy: -10 },
-      corridor_c: { x: 195, y: 126, label: 'Узел у лестницы',   sub: '2 этаж • широкий коридор',       category: 'room',    block: 'block_hub2',   align: 'center', dx: 0,   dy: -18 },
-      aud_4206:   { x: 96,  y: 168, label: '4206',              sub: 'Слева от лестницы на стене',     category: 'room',    block: 'block_hub2',   align: 'center', dx: -22, dy: 4 },
-      aud_4206a:  { x: 128, y: 168, label: '4206а',             sub: 'Рядом с 4206 на стене',          category: 'room',    block: 'block_hub2',   align: 'center', dx: 0,   dy: 14 },
-      aud_4207:   { x: 294, y: 86,  label: '4207',              sub: 'Справа вверху по коридору',      category: 'room',    block: 'block_hub2',   align: 'center', dx: 0,   dy: -11 },
-      wing5_2:    { x: 64,  y: 126, label: 'Коридор 5 корпус',  sub: 'Путь налево к 5 корпусу',        category: 'room',    block: 'block_wing5',  align: 'center', dx: 0,   dy: -14 },
-      wardrobe_4: { x: 44,  y: 86,  label: 'Проход 5 корпус',   sub: 'Дальнее крыло к 5 корпусу',      category: 'service', block: 'block_wing5',  align: 'left',   dx: -8,  dy: -6 },
-      wing3_2:    { x: 342, y: 126, label: 'Коридор 3 корпус',  sub: 'Направо — к 3 корпусу',          category: 'room',    block: 'block_wing3',  align: 'right',  dx: 10,  dy: 4 }
+      // 1 этаж
+      entry_4:    { floor: 1, x: 190, y: 245, label: 'Вход 4 корпус',    sub: '1 этаж',                          category: 'service', align: 'center', dx: 0,   dy: 16 },
+      hall_1:     { floor: 1, x: 190, y: 155, label: 'Холл 1 этажа',     sub: '1 этаж • у гардероба и лестницы', category: 'service', align: 'center', dx: 0,   dy: -14 },
+      wardrobe_1: { floor: 1, x: 85,  y: 155, label: 'Гардероб',         sub: '1 этаж • слева от входа',         category: 'service', align: 'center', dx: 0,   dy: -14 },
+      stairs_1:   { floor: 1, x: 285, y: 155, label: 'Лестница на 2 эт.',sub: '1 этаж • подъём наверх',          category: 'service', align: 'center', dx: 0,   dy: -14 },
+
+      // 2 этаж
+      stairs_2:   { floor: 2, x: 190, y: 215, label: 'Лестница 2 этаж',  sub: '2 этаж • выход в коридор',        category: 'room',    align: 'center', dx: 0,   dy: 16 },
+      corridor_c: { floor: 2, x: 190, y: 132, label: 'Коридор у лестницы',sub: '2 этаж • центральный узел',      category: 'room',    align: 'center', dx: 0,   dy: -16 },
+      aud_4206a:  { floor: 2, x: 122, y: 174, label: '4206а',            sub: '2 этаж • слева от лестницы',      category: 'room',    align: 'center', dx: 0,   dy: 15 },
+      aud_4206:   { floor: 2, x: 84,  y: 174, label: '4206',             sub: '2 этаж • левее вдоль стены',      category: 'room',    align: 'center', dx: -18, dy: 4 },
+      aud_4207:   { floor: 2, x: 294, y: 90,  label: '4207',             sub: '2 этаж • справа по верхней стене',category: 'room',    align: 'center', dx: 0,   dy: -12 },
+      wing3_2:    { floor: 2, x: 344, y: 132, label: 'Переход в 3 корпус',sub: '2 этаж • направо по коридору',   category: 'room',    align: 'right',  dx: 8,   dy: 4 },
+      wing5_2:    { floor: 2, x: 44,  y: 132, label: 'Переход в 5 корпус',sub: '2 этаж • налево по коридору',    category: 'room',    align: 'left',   dx: -8,  dy: 4 }
     },
     edges: [
-      { from: 'entry_4',    to: 'stairs_2',   steps: 10, hint: 'Поднимитесь по лестнице на 2 этаж' },
-      { from: 'stairs_2',   to: 'corridor_c', steps: 4,  hint: 'Выйдите с лестницы в широкий коридор' },
-      { from: 'corridor_c', to: 'aud_4206a',  steps: 4,  hint: 'Пройдите влево к двери 4206а' },
-      { from: 'aud_4206a',  to: 'aud_4206',   steps: 3,  hint: 'Пройдите левее вдоль нижней стены к 4206' },
-      { from: 'corridor_c', to: 'aud_4207',   steps: 8,  hint: 'Пройдите вправо и вверх по коридору к 4207' },
-      { from: 'aud_4207',   to: 'wing3_2',    steps: 5,  hint: 'Идите направо в сторону 3 корпуса' },
-      { from: 'corridor_c', to: 'wing5_2',    steps: 8,  hint: 'Идите налево по коридору в сторону 5 корпуса' },
-      { from: 'wing5_2',    to: 'wardrobe_4', steps: 5,  hint: 'Пройдите дальше вдоль прохода к 5 корпусу' }
+      // 1 этаж
+      { from: 'entry_4',    to: 'hall_1',     steps: 6,  hint: 'Пройдите от входа в холл 1 этажа' },
+      { from: 'hall_1',     to: 'wardrobe_1', steps: 7,  hint: 'Поверните налево к гардеробу' },
+      { from: 'hall_1',     to: 'stairs_1',   steps: 7,  hint: 'Поверните направо к лестнице' },
+      // Переход между этажами
+      { from: 'stairs_1',   to: 'stairs_2',   steps: 12, hint: 'Поднимитесь по лестнице на 2 этаж' },
+      // 2 этаж
+      { from: 'stairs_2',   to: 'corridor_c', steps: 4,  hint: 'Выйдите с лестницы в широкий коридор 2 этажа' },
+      { from: 'corridor_c', to: 'aud_4206a',  steps: 4,  hint: 'Поверните налево к двери 4206а' },
+      { from: 'aud_4206a',  to: 'aud_4206',   steps: 3,  hint: 'Пройдите немного левее к аудитории 4206' },
+      { from: 'corridor_c', to: 'aud_4207',   steps: 8,  hint: 'Поверните направо и пройдите к аудитории 4207' },
+      { from: 'aud_4207',   to: 'wing3_2',    steps: 5,  hint: 'Идите дальше направо в сторону 3 корпуса' },
+      { from: 'corridor_c', to: 'wing5_2',    steps: 9,  hint: 'Идите прямо налево в сторону 5 корпуса' }
     ]
   };
 
@@ -776,63 +763,20 @@
   let stepsInCurrentSegment = 0;
   let currentRouteDetails = [];
   let isNavigating = false;
-  let autoBlockSwitch = true;
-  let manualBlockId = 'block_hub2';
-  let userPos = { x: 195, y: 126, heading: 0, baseHeading: null, turnDelta: 0, steps: 0 };
+  let viewingFloor = 1;
+  let manualFloorOverride = false;
+  let userPos = { floor: 1, x: 190, y: 245, steps: 0 };
 
   const startSelect = document.getElementById('startRoom');
   const targetSelect = document.getElementById('targetRoom');
   const canvas = document.getElementById('mapCanvas');
   const ctx = canvas.getContext('2d');
 
-  function getCurrentBlock() {
-    if (!autoBlockSwitch && MAP_BLOCKS[manualBlockId]) {
-      return MAP_BLOCKS[manualBlockId];
-    }
-
-    // Если идем по сегменту и уже прошли половину шагов — переключаемся на блок следующего узла
-    if (currentPath.length > 1 && currentSegmentIndex < currentRouteDetails.length) {
-      const seg = currentRouteDetails[currentSegmentIndex];
-      const halfSteps = Math.max(1, Math.ceil(seg.steps * 0.5));
-      const activeNodeId = stepsInCurrentSegment >= halfSteps ? seg.to : seg.from;
-      const nodeBlockId = GRAPH_DATA.nodes[activeNodeId]?.block;
-      if (nodeBlockId && MAP_BLOCKS[nodeBlockId]) {
-        return MAP_BLOCKS[nodeBlockId];
-      }
-    }
-
-    // Иначе подбираем блок ближайшего к userPos узла
-    let nearestBlock = MAP_BLOCKS.block_hub2;
-    let bestDist = Infinity;
-    Object.values(GRAPH_DATA.nodes).forEach(n => {
-      const d = Math.hypot(n.x - userPos.x, n.y - userPos.y);
-      if (d < bestDist && MAP_BLOCKS[n.block]) {
-        bestDist = d;
-        nearestBlock = MAP_BLOCKS[n.block];
-      }
-    });
-    return nearestBlock;
-  }
-
-  function toggleZoomMode() {
-    const order = ['auto', 'block_entry4', 'block_hub2', 'block_wing5', 'block_wing3'];
-    const currentState = autoBlockSwitch ? 'auto' : manualBlockId;
-    const nextState = order[(order.indexOf(currentState) + 1) % order.length];
-
-    if (nextState === 'auto') {
-      autoBlockSwitch = true;
-      document.getElementById('zoomToggleBtn').innerText = 'Блок: авто';
-    } else {
-      autoBlockSwitch = false;
-      manualBlockId = nextState;
-      const labels = {
-        block_entry4: 'Блок: лестница',
-        block_hub2: 'Блок: центр 2 эт.',
-        block_wing5: 'Блок: 5 корпус',
-        block_wing3: 'Блок: 3 корпус'
-      };
-      document.getElementById('zoomToggleBtn').innerText = labels[nextState];
-    }
+  function setViewingFloor(floorNum, isAuto = false) {
+    viewingFloor = floorNum;
+    if (!isAuto) manualFloorOverride = true;
+    document.getElementById('floorBtn1').classList.toggle('active', viewingFloor === 1);
+    document.getElementById('floorBtn2').classList.toggle('active', viewingFloor === 2);
     drawMap();
   }
 
@@ -861,10 +805,10 @@
         </div>`;
     } else {
       const titles = {
-        list: customTitle || 'Результаты поиска',
+        list: customTitle || 'Выбор точки',
         route: 'Маршрут',
-        start: 'Фото таблички и точка',
-        info: 'Информация'
+        start: 'Где я сейчас',
+        info: 'Справка'
       };
       topbarLeft.innerHTML = `
         <button class="back-btn" onclick="openScreen('home')">‹</button>
@@ -872,8 +816,8 @@
     }
 
     if (screenName === 'route') {
+      manualFloorOverride = false;
       updateRoute();
-      updateTurnBanner();
     }
     if (screenName === 'start') renderCalibrateList();
   }
@@ -882,7 +826,7 @@
     currentCategoryFilter = cat;
     document.getElementById('listSearchInput').value = '';
     renderPlaceList(cat, '');
-    openScreen('list', cat === 'room' ? 'Аудитории и этажи' : 'Службы');
+    openScreen('list', cat === 'room' ? 'Аудитории 2 этажа' : 'Гардероб и вход');
   }
 
   function handleSearchInput(val) {
@@ -900,6 +844,7 @@
     const q = query.trim().toLowerCase();
 
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      if (id === 'hall_1' || id === 'stairs_1' || id === 'stairs_2') return;
       if (category !== 'all' && node.category !== category) return;
       if (q && !node.label.toLowerCase().includes(q) && !node.sub.toLowerCase().includes(q)) return;
 
@@ -936,6 +881,7 @@
     document.getElementById('startScreenFloor').innerText = curNode.sub;
 
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      if (id === 'hall_1') return;
       const btn = document.createElement('button');
       btn.className = 'result-item';
       btn.onclick = () => {
@@ -950,7 +896,7 @@
             <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>
           </svg>
           <div>
-            <div class="result-title">Я сейчас у: ${node.label}</div>
+            <div class="result-title">${node.label}</div>
             <div class="result-sub">${node.sub}</div>
           </div>
         </div>
@@ -971,10 +917,9 @@
 
     const matchInName = file.name.match(/4206\s*а|4206a|4206|4207|[345]2\d{2}/i);
     if (matchInName) {
-      statusEl.innerText = `Найдена табличка ${matchInName[0].toUpperCase()} — перестраиваю маршрут...`;
       applyRoomSign(matchInName[0]);
     } else {
-      statusEl.innerText = 'Фото загружено. Выбери или введи номер с таблички: 4207, 4206, 4206а.';
+      statusEl.innerText = 'Фото готово. Нажми на номер рядом или введи его вручную.';
     }
   }
 
@@ -983,7 +928,9 @@
     const statusEl = document.getElementById('photoStatus');
     let matchedNodeId = null;
 
-    if (cleaned.includes('4206а') || cleaned.includes('4206a')) {
+    if (cleaned.includes('гард')) {
+      matchedNodeId = 'wardrobe_1';
+    } else if (cleaned.includes('4206а') || cleaned.includes('4206a')) {
       matchedNodeId = 'aud_4206a';
     } else if (cleaned.includes('4206')) {
       matchedNodeId = 'aud_4206';
@@ -994,7 +941,7 @@
       if (numMatch) {
         const num = parseInt(numMatch[0], 10);
         if (num >= 3200 && num < 3300) matchedNodeId = 'wing3_2';
-        else if (num >= 5200 && num < 5300) matchedNodeId = 'wardrobe_4';
+        else if (num >= 5200 && num < 5300) matchedNodeId = 'wing5_2';
         else if (num >= 4200 && num < 4300) {
           if (num <= 4205) matchedNodeId = 'wing3_2';
           else if (num >= 4208) matchedNodeId = 'wing5_2';
@@ -1004,30 +951,28 @@
     }
 
     if (!matchedNodeId) {
-      if (statusEl) statusEl.innerText = 'Не удалось распознать номер — выбери вариант ниже или введи номер аудитории.';
+      if (statusEl) statusEl.innerText = 'Не удалось определить точку — выбери из кнопок ниже.';
       return;
     }
 
     startSelect.value = matchedNodeId;
     resetUserToNode(matchedNodeId);
     updateStartBadge();
-    if (statusEl) {
-      statusEl.innerText = `Позиция обновлена: ${GRAPH_DATA.nodes[matchedNodeId].label}`;
-    }
     openScreen('route');
   }
 
   function initApp() {
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
-      startSelect.add(new Option(`Откуда: ${node.label}`, id));
-      targetSelect.add(new Option(`Куда: ${node.label}`, id));
+      if (id === 'hall_1') return;
+      startSelect.add(new Option(`Откуда: ${node.label} (${node.floor} эт.)`, id));
+      targetSelect.add(new Option(`Куда: ${node.label} (${node.floor} эт.)`, id));
     });
 
     const params = new URLSearchParams(window.location.search);
     const fromParam = params.get('from');
     const toParam = params.get('to');
 
-    startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'corridor_c';
+    startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_4';
     targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'aud_4207';
     resetUserToNode(startSelect.value);
     updateStartBadge();
@@ -1041,7 +986,7 @@
 
   function updateStartBadge() {
     const node = GRAPH_DATA.nodes[startSelect.value];
-    document.getElementById('currentStartBadge').innerText = `Вы здесь: ${node.label}`;
+    document.getElementById('currentStartBadge').innerText = `Вы здесь: ${node.label} • ${node.floor} этаж`;
     const startPointEl = document.getElementById('startScreenPoint');
     const startFloorEl = document.getElementById('startScreenFloor');
     if (startPointEl) startPointEl.innerText = node.label;
@@ -1051,20 +996,36 @@
   function resetUserToNode(nodeId) {
     const n = GRAPH_DATA.nodes[nodeId];
     if (!n) return;
+    userPos.floor = n.floor;
     userPos.x = n.x;
     userPos.y = n.y;
     userPos.steps = 0;
-    userPos.turnDelta = 0;
-    userPos.baseHeading = null;
     currentSegmentIndex = 0;
     stepsInCurrentSegment = 0;
+    manualFloorOverride = false;
+    setViewingFloor(n.floor, true);
   }
 
   function onRouteSelectChange() {
     resetUserToNode(startSelect.value);
     updateStartBadge();
     updateRoute();
-    updateTurnBanner();
+  }
+
+  function getOppositeHint(fromId, toId) {
+    const mapBack = {
+      'stairs_2->stairs_1': 'Спуститесь по лестнице на 1 этаж',
+      'wardrobe_1->hall_1': 'Выйдите от гардероба в холл 1 этажа',
+      'stairs_1->hall_1': 'Пройдите от лестницы в холл 1 этажа',
+      'hall_1->entry_4': 'Пройдите к выходу из 4 корпуса',
+      'corridor_c->stairs_2': 'Пройдите к лестнице на 2 этаже',
+      'aud_4206->aud_4206a': 'Пройдите правее мимо 4206а',
+      'aud_4206a->corridor_c': 'Вернитесь к выходу у лестницы',
+      'aud_4207->corridor_c': 'Вернитесь по коридору к лестнице',
+      'wing3_2->aud_4207': 'Идите влево мимо 4207 к лестнице',
+      'wing5_2->corridor_c': 'Идите направо по коридору к лестнице'
+    };
+    return mapBack[`${fromId}->${toId}`] || 'Идите в обратном направлении по коридору';
   }
 
   function findShortestPath(startId, endId) {
@@ -1074,7 +1035,7 @@
     Object.keys(GRAPH_DATA.nodes).forEach(id => adj[id] = []);
     GRAPH_DATA.edges.forEach(edge => {
       adj[edge.from].push({ node: edge.to, steps: edge.steps, hint: edge.hint });
-      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: 'Развернитесь и идите обратно' });
+      adj[edge.to].push({ node: edge.from, steps: edge.steps, hint: getOppositeHint(edge.to, edge.from) });
     });
 
     const dist = {};
@@ -1125,6 +1086,49 @@
     };
   }
 
+  function updateLiveHint() {
+    const box = document.getElementById('liveInstructionBox');
+    if (!box) return;
+
+    if (currentPath.length <= 1) {
+      box.innerText = 'Вы уже на месте';
+      return;
+    }
+
+    if (currentSegmentIndex >= currentRouteDetails.length) {
+      const targetName = GRAPH_DATA.nodes[targetSelect.value].label;
+      box.innerText = `Вы пришли! Точка назначения: ${targetName}`;
+      return;
+    }
+
+    const seg = currentRouteDetails[currentSegmentIndex];
+    const leftSteps = Math.max(1, seg.steps - stepsInCurrentSegment);
+    if (!isNavigating) {
+      box.innerText = `Первый шаг: ${seg.hint}. Нажмите «Поехали» внизу.`;
+    } else {
+      box.innerText = `Сейчас (${userPos.floor} этаж): ${seg.hint} — осталось ~${leftSteps} шагов`;
+    }
+  }
+
+  function renderStepsList() {
+    const listEl = document.getElementById('routeInstructions');
+    listEl.innerHTML = '';
+
+    if (currentPath.length <= 1) {
+      listEl.innerHTML = `<li class="active-step"><span class="step-num">1</span><span>Вы находитесь в точке <b>${GRAPH_DATA.nodes[targetSelect.value].label}</b></span></li>`;
+      return;
+    }
+
+    currentRouteDetails.forEach((step, idx) => {
+      const toName = GRAPH_DATA.nodes[step.to].label;
+      const isCurrent = idx === currentSegmentIndex;
+      const li = document.createElement('li');
+      if (isCurrent) li.className = 'active-step';
+      li.innerHTML = `<span class="step-num">${idx + 1}</span><span>${step.hint} → <b>${toName}</b></span>`;
+      listEl.appendChild(li);
+    });
+  }
+
   function updateRoute() {
     const startId = startSelect.value;
     const endId = targetSelect.value;
@@ -1139,25 +1143,16 @@
     url.searchParams.set('to', endId);
     window.history.replaceState({}, '', url);
 
-    const listEl = document.getElementById('routeInstructions');
     const summaryEl = document.getElementById('routeSummary');
-    listEl.innerHTML = '';
-
     if (startId === endId) {
-      summaryEl.innerText = 'Вы уже на месте';
-      listEl.innerHTML = `<li><span class="step-num">1</span><span>Вы находитесь здесь: <b>${GRAPH_DATA.nodes[endId].label}</b></span></li>`;
+      summaryEl.innerText = 'Вы на месте';
     } else {
       const sec = Math.round(result.totalSteps * 0.65);
-      summaryEl.innerText = `Идти: ~${result.totalSteps} шагов • ~${sec} сек.`;
-
-      result.stepsDetails.forEach((step, idx) => {
-        const toName = GRAPH_DATA.nodes[step.to].label;
-        const li = document.createElement('li');
-        li.innerHTML = `<span class="step-num">${idx + 1}</span><span>${step.hint} → <b>${toName}</b> (${step.steps} шагов)</span>`;
-        listEl.appendChild(li);
-      });
+      summaryEl.innerText = `~${result.totalSteps} шагов • ~${sec} сек.`;
     }
 
+    renderStepsList();
+    updateLiveHint();
     drawMap();
   }
 
@@ -1177,144 +1172,142 @@
     ctx.restore();
   }
 
-  function drawMap() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
+  function drawFloor1Plan() {
+    // Холл 1 этажа
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(36, 102, 308, 108);
 
-    const activeBlock = getCurrentBlock();
-    const blockNameEl = document.getElementById('activeBlockName');
-    const blockProgEl = document.getElementById('activeBlockProgress');
-    if (blockNameEl) blockNameEl.innerText = activeBlock.title;
-    if (blockProgEl) {
-      const totalNodes = Math.max(1, currentPath.length);
-      const passedNodes = Math.min(totalNodes, currentSegmentIndex + 1);
-      blockProgEl.innerText = `Узел ${passedNodes}/${totalNodes}`;
-    }
+    // Входной тамбур снизу
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(150, 210, 80, 56);
 
-    const camX = activeBlock.camX;
-    const camY = activeBlock.camY;
-    const scale = activeBlock.scale;
+    // Зона гардероба слева
+    ctx.fillStyle = '#eff6ff';
+    ctx.fillRect(42, 108, 92, 96);
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(42, 108, 92, 96);
 
-    ctx.translate(canvas.width / 2, (canvas.height - 26) / 2);
-    ctx.scale(scale, scale);
-    ctx.translate(-camX, -camY);
-
-    // 1. Фон всех блоков здания (неактивные приглушены)
-    // Блок крыла 5 корпуса (слева)
-    ctx.fillStyle = activeBlock.id === 'block_wing5' ? '#eff6ff' : '#f1f5f9';
-    ctx.fillRect(25, 76, 127, 102);
-
-    // Центральный блок 2 этажа
-    ctx.fillStyle = activeBlock.id === 'block_hub2' ? '#eff6ff' : '#f8fafc';
-    ctx.fillRect(152, 76, 118, 102);
-
-    // Блок крыла 3 корпуса (справа)
-    ctx.fillStyle = activeBlock.id === 'block_wing3' ? '#eff6ff' : '#f1f5f9';
-    ctx.fillRect(270, 76, 90, 102);
-
-    // Блок лестницы и входа
-    ctx.fillStyle = activeBlock.id === 'block_entry4' ? '#eff6ff' : '#f1f5f9';
-    ctx.fillRect(152, 178, 86, 96);
-
-    // Границы блоков пунктиром
-    ctx.save();
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([4, 4]);
-    ctx.strokeRect(152, 76, 118, 102);
-    ctx.strokeRect(270, 76, 90, 102);
-    ctx.restore();
-
-    // Подсветка активного блока
-    ctx.save();
-    ctx.strokeStyle = '#2563eb';
-    ctx.lineWidth = 2.4;
-    if (activeBlock.id === 'block_entry4') ctx.strokeRect(153, 179, 84, 93);
-    else if (activeBlock.id === 'block_hub2') ctx.strokeRect(153, 77, 116, 100);
-    else if (activeBlock.id === 'block_wing5') ctx.strokeRect(26, 77, 125, 100);
-    else if (activeBlock.id === 'block_wing3') ctx.strokeRect(271, 77, 88, 100);
-    ctx.restore();
-
-    // Ступени лестницы
+    // Лестница на 2 этаж справа
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(252, 108, 86, 96);
     ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 1.3;
-    for (let sy = 192; sy <= 236; sy += 11) {
+    for (let sx = 262; sx <= 328; sx += 11) {
       ctx.beginPath();
-      ctx.moveTo(160, sy);
-      ctx.lineTo(230, sy);
+      ctx.moveTo(sx, 114);
+      ctx.lineTo(sx, 198);
+      ctx.stroke();
+    }
+
+    // Контур стен 1 этажа
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(36, 102);
+    ctx.lineTo(344, 102);
+    ctx.lineTo(344, 210);
+    ctx.lineTo(230, 210);
+    ctx.lineTo(230, 266);
+    ctx.moveTo(150, 266);
+    ctx.lineTo(150, 210);
+    ctx.lineTo(36, 210);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Подпись этажа на фоне
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('1 ЭТАЖ • ВЕСТИБЮЛЬ', 44, 92);
+  }
+
+  function drawFloor2Plan() {
+    // Широкий коридор 2 этажа
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(26, 78, 328, 100);
+
+    // Лестница снизу
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(148, 178, 84, 88);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    for (let sy = 190; sy <= 236; sy += 11) {
+      ctx.beginPath();
+      ctx.moveTo(156, sy);
+      ctx.lineTo(224, sy);
       ctx.stroke();
     }
 
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ЛЕСТНИЦА', 195, 265);
+    ctx.fillText('ЛЕСТНИЦА', 190, 258);
 
-    // Стены коридора и лестничного блока
+    // Стены коридора 2 этажа
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2.8;
-
     ctx.beginPath();
-    ctx.moveTo(25, 76);
-    ctx.lineTo(360, 76);
+    ctx.moveTo(26, 78);
+    ctx.lineTo(354, 78);
+
+    ctx.moveTo(26, 178);
+    ctx.lineTo(148, 178);
+    ctx.lineTo(148, 266);
+    ctx.lineTo(232, 266);
+    ctx.lineTo(232, 178);
+    ctx.lineTo(354, 178);
     ctx.stroke();
 
-    ctx.beginPath();
-    ctx.moveTo(25, 178);
-    ctx.lineTo(152, 178);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(238, 178);
-    ctx.lineTo(360, 178);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(152, 178);
-    ctx.lineTo(152, 274);
-    ctx.lineTo(238, 274);
-    ctx.lineTo(238, 178);
-    ctx.stroke();
-
-    // Направления корпусов
-    ctx.fillStyle = '#475569';
-    ctx.font = 'bold 9.5px sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('← 5 корпус', 30, 92);
-    ctx.textAlign = 'right';
-    ctx.fillText('3 корпус →', 355, 169);
+    ctx.fillText('2 ЭТАЖ • КОРИДОР', 30, 68);
 
-    // Линия маршрута
-    if (currentPath.length > 1) {
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('← 5 корпус', 30, 94);
+    ctx.textAlign = 'right';
+    ctx.fillText('3 корпус →', 350, 169);
+  }
+
+  function drawMap() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (viewingFloor === 1) {
+      drawFloor1Plan();
+    } else {
+      drawFloor2Plan();
+    }
+
+    // Маршрут только для текущего просматриваемого этажа
+    for (let i = 0; i < currentPath.length - 1; i++) {
+      const n1 = GRAPH_DATA.nodes[currentPath[i]];
+      const n2 = GRAPH_DATA.nodes[currentPath[i + 1]];
+      if (n1.floor !== viewingFloor || n2.floor !== viewingFloor) continue;
+
       ctx.save();
       ctx.strokeStyle = '#2563eb';
       ctx.lineWidth = 3.5;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      currentPath.forEach((nodeId, idx) => {
-        const n = GRAPH_DATA.nodes[nodeId];
-        if (idx === 0) ctx.moveTo(n.x, n.y);
-        else ctx.lineTo(n.x, n.y);
-      });
+      ctx.moveTo(n1.x, n1.y);
+      ctx.lineTo(n2.x, n2.y);
       ctx.stroke();
       ctx.restore();
 
-      for (let i = 0; i < currentPath.length - 1; i++) {
-        const n1 = GRAPH_DATA.nodes[currentPath[i]];
-        const n2 = GRAPH_DATA.nodes[currentPath[i + 1]];
-        const mx = (n1.x + n2.x) / 2;
-        const my = (n1.y + n2.y) / 2;
-        drawArrowHead(mx, my, Math.atan2(n2.y - n1.y, n2.x - n1.x));
-      }
+      const mx = (n1.x + n2.x) / 2;
+      const my = (n1.y + n2.y) / 2;
+      drawArrowHead(mx, my, Math.atan2(n2.y - n1.y, n2.x - n1.x));
     }
 
-    // Точки и подписи текущего активного блока + старт/цель
+    // Подписи ключевых точек этажа
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
-      const inActiveBlock = activeBlock.rooms.includes(id);
+      if (node.floor !== viewingFloor) return;
+      if (id === 'hall_1' || id === 'corridor_c') return;
+
       const isStart = (id === startSelect.value);
       const isTarget = (id === targetSelect.value);
-
-      if (!inActiveBlock && !isStart && !isTarget) return;
 
       if (isTarget) {
         ctx.fillStyle = '#0f172a';
@@ -1348,38 +1341,38 @@
       ctx.fillText(node.label, tx, ty);
     });
 
-    // Позиция пользователя
-    ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
-    ctx.beginPath();
-    ctx.arc(userPos.x, userPos.y, 12, 0, Math.PI * 2);
-    ctx.fill();
+    // Маркер пользователя показывается на его текущем этаже
+    if (userPos.floor === viewingFloor) {
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+      ctx.beginPath();
+      ctx.arc(userPos.x, userPos.y, 12, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = '#2563eb';
-    ctx.beginPath();
-    ctx.arc(userPos.x, userPos.y, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.restore();
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.arc(userPos.x, userPos.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
   }
 
   const STEP_THRESHOLD = 2.0;
   const MAX_SHAKE_DELTA = 15.5;
   const STEP_COOLDOWN_MS = 350;
-
   let lastMag = null;
   let stepCooldown = false;
-  let debugTimer = null;
 
   function syncMarkerWithSegmentProgress() {
     if (currentPath.length <= 1 || currentRouteDetails.length === 0) return;
 
     if (currentSegmentIndex >= currentRouteDetails.length) {
       const lastNode = GRAPH_DATA.nodes[currentPath[currentPath.length - 1]];
+      userPos.floor = lastNode.floor;
       userPos.x = lastNode.x;
       userPos.y = lastNode.y;
+      setViewingFloor(userPos.floor, true);
       return;
     }
 
@@ -1389,12 +1382,33 @@
     const totalSegSteps = Math.max(1, seg.steps);
     const ratio = Math.min(1, stepsInCurrentSegment / totalSegSteps);
 
-    userPos.x = fromNode.x + (toNode.x - fromNode.x) * ratio;
-    userPos.y = fromNode.y + (toNode.y - fromNode.y) * ratio;
+    // Если переход по лестнице между 1 и 2 этажом — переключаем этаж на середине подъёма
+    if (fromNode.floor !== toNode.floor) {
+      if (ratio >= 0.5) {
+        userPos.floor = toNode.floor;
+        userPos.x = toNode.x;
+        userPos.y = toNode.y;
+      } else {
+        userPos.floor = fromNode.floor;
+        userPos.x = fromNode.x;
+        userPos.y = fromNode.y;
+      }
+    } else {
+      userPos.floor = fromNode.floor;
+      userPos.x = fromNode.x + (toNode.x - fromNode.x) * ratio;
+      userPos.y = fromNode.y + (toNode.y - fromNode.y) * ratio;
+    }
+
+    if (!manualFloorOverride && viewingFloor !== userPos.floor) {
+      setViewingFloor(userPos.floor, true);
+    }
 
     if (stepsInCurrentSegment >= totalSegSteps) {
+      userPos.floor = toNode.floor;
       userPos.x = toNode.x;
       userPos.y = toNode.y;
+      setViewingFloor(userPos.floor, true);
+
       if (currentSegmentIndex < currentRouteDetails.length - 1) {
         currentSegmentIndex++;
         stepsInCurrentSegment = 0;
@@ -1404,41 +1418,10 @@
     }
   }
 
-  function updateTurnBanner() {
-    const banner = document.getElementById('turnStatusBanner');
-    if (!banner) return;
-
-    const absTurn = Math.abs(userPos.turnDelta);
-    const hasTurned = absTurn >= 40;
-
-    if (currentSegmentIndex > 0 && !hasTurned) {
-      banner.className = 'turn-banner';
-      banner.innerText = `По карте узел пройден, но по датчику поворота курс прямой (${Math.round(userPos.turnDelta)}°) — поверни по маршруту`;
-    } else if (hasTurned) {
-      const dir = userPos.turnDelta > 0 ? 'вправо' : 'влево';
-      banner.className = 'turn-banner ok';
-      banner.innerText = `Зафиксирован поворот ${dir} (${Math.round(absTurn)}°) • Сверься с картой`;
-    } else {
-      banner.className = 'turn-banner ok';
-      banner.innerText = `Курс: прямо (${Math.round(userPos.turnDelta)}°) • Ориентир по датчику поворота сохранён`;
-    }
-  }
-
-  function simulateManualTurn() {
+  function registerStep() {
     if (!isNavigating) {
       isNavigating = true;
-      document.getElementById('startNavBtn').classList.add('active-nav');
-      document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов • Стоп`;
-    }
-    userPos.turnDelta = (userPos.turnDelta + 90) % 360;
-    if (userPos.turnDelta > 180) userPos.turnDelta -= 360;
-    updateTurnBanner();
-  }
-
-  function registerStep(sourceLabel) {
-    if (!isNavigating) {
-      isNavigating = true;
-      document.getElementById('startNavBtn').classList.add('active-nav');
+      document.getElementById('startNavBtn').classList.add('running');
     }
     userPos.steps++;
 
@@ -1447,16 +1430,13 @@
       syncMarkerWithSegmentProgress();
     }
 
-    document.getElementById('startNavText').innerText = `В пути: ${userPos.steps} шагов • Стоп`;
-    const debugEl = document.getElementById('sensorDebug');
-    if (debugEl) {
-      const reachedGoal = currentPath.length > 1 && currentSegmentIndex >= currentRouteDetails.length;
-      const segInfo = reachedGoal
-        ? 'Точка назначения достигнута'
-        : `Участок ${Math.min(currentSegmentIndex + 1, currentRouteDetails.length)}/${currentRouteDetails.length}: шаг ${stepsInCurrentSegment}/${currentRouteDetails[currentSegmentIndex]?.steps || 1}`;
-      debugEl.innerText = `${segInfo} • Всего шагов: ${userPos.steps} • ${sourceLabel}`;
-    }
-    updateTurnBanner();
+    const reachedGoal = currentPath.length > 1 && currentSegmentIndex >= currentRouteDetails.length;
+    document.getElementById('startNavText').innerText = reachedGoal
+      ? 'Маршрут завершён'
+      : `Идём по маршруту • Остановить`;
+
+    renderStepsList();
+    updateLiveHint();
     drawMap();
   }
 
@@ -1474,96 +1454,42 @@
     const delta = Math.abs(mag - lastMag);
     lastMag = lastMag * 0.7 + mag * 0.3;
 
-    const debugEl = document.getElementById('sensorDebug');
-    if (debugEl && !stepCooldown) {
-      debugEl.innerText = `Датчик активен • Шагов: ${userPos.steps} • Импульс: ${delta.toFixed(1)}`;
-    }
-
-    if (delta > MAX_SHAKE_DELTA) {
-      if (debugEl) debugEl.innerText = `Резкая тряска рукой отфильтрована • Шагов: ${userPos.steps}`;
-      return;
-    }
+    if (delta > MAX_SHAKE_DELTA) return;
 
     if (!stepCooldown && delta >= STEP_THRESHOLD) {
       stepCooldown = true;
       setTimeout(() => { stepCooldown = false; }, STEP_COOLDOWN_MS);
-      registerStep('датчик');
+      registerStep();
     }
-  }
-
-  function handleOrientation(event) {
-    if (!isNavigating) return;
-    const heading = (typeof event.webkitCompassHeading === 'number')
-      ? event.webkitCompassHeading
-      : (typeof event.alpha === 'number' ? (360 - event.alpha) % 360 : null);
-
-    if (heading === null) return;
-    userPos.heading = Math.round(heading);
-
-    if (userPos.baseHeading === null) {
-      userPos.baseHeading = userPos.heading;
-    }
-
-    let diff = userPos.heading - userPos.baseHeading;
-    if (diff > 180) diff -= 360;
-    if (diff < -180) diff += 360;
-    userPos.turnDelta = diff;
-    updateTurnBanner();
   }
 
   async function toggleNavigation() {
     const btn = document.getElementById('startNavBtn');
     const txt = document.getElementById('startNavText');
-    const debugEl = document.getElementById('sensorDebug');
 
     if (!isNavigating) {
       try {
         if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-          const res = await DeviceMotionEvent.requestPermission();
-          if (res !== 'granted') {
-            resetUserToNode(startSelect.value);
-            if (debugEl) debugEl.innerText = 'Датчик заблокирован — используй «+1 шаг»';
-            isNavigating = true;
-            btn.classList.add('active-nav');
-            txt.innerText = `В пути: ${userPos.steps} шагов • Стоп`;
-            updateTurnBanner();
-            drawMap();
-            return;
-          }
+          await DeviceMotionEvent.requestPermission();
         }
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          await DeviceOrientationEvent.requestPermission();
-        }
-      } catch (e) {
-        if (debugEl) debugEl.innerText = 'Датчики недоступны — используй «+1 шаг»';
-      }
+      } catch (e) {}
 
       resetUserToNode(startSelect.value);
       lastMag = null;
       stepCooldown = false;
       window.addEventListener('devicemotion', handleMotion, { passive: true });
-      window.addEventListener('deviceorientation', handleOrientation, { passive: true });
       isNavigating = true;
-      btn.classList.add('active-nav');
-      txt.innerText = `В пути: ${userPos.steps} шагов • Стоп`;
-      updateTurnBanner();
-      if (debugEl) debugEl.innerText = 'Иди по маршруту или жми «+1 шаг» и «Поворот ↻»';
+      btn.classList.add('running');
+      txt.innerText = 'Идём по маршруту • Остановить';
+      renderStepsList();
+      updateLiveHint();
       drawMap();
-
-      clearTimeout(debugTimer);
-      debugTimer = setTimeout(() => {
-        if (isNavigating && debugEl && debugEl.innerText.startsWith('Иди по маршруту')) {
-          debugEl.innerText = 'Автодатчик молчит — жми «+1 шаг»';
-        }
-      }, 2500);
     } else {
       isNavigating = false;
-      clearTimeout(debugTimer);
       window.removeEventListener('devicemotion', handleMotion);
-      window.removeEventListener('deviceorientation', handleOrientation);
-      btn.classList.remove('active-nav');
-      txt.innerText = 'Начать маршрут';
-      if (debugEl) debugEl.innerText = `Остановлено • Всего шагов: ${userPos.steps}`;
+      btn.classList.remove('running');
+      txt.innerText = 'Поехали';
+      updateLiveHint();
     }
   }
 
