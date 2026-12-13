@@ -730,14 +730,14 @@
       wardrobe_1: { floor: 1, x: 190, y: 106, label: 'Гардероб',          sub: '1 этаж • 30 шагов прямо от холла', category: 'service', align: 'center', dx: 0,   dy: -13 },
       stairs_1:   { floor: 1, x: 292, y: 184, label: 'Лестница на 2 эт.', sub: '1 этаж • подъём наверх',           category: 'service', align: 'center', dx: 0,   dy: -14 },
 
-      // 2 этаж: 4206 слева от лестничной площадки, 4206а и 4207 справа от неё
+      // 2 этаж: выверенные позиции без наложений подписей
       stairs_2:   { floor: 2, x: 190, y: 215, label: 'Лестница 2 этаж',   sub: '2 этаж • выход в коридор',         category: 'room',    align: 'center', dx: 0,   dy: 16 },
       corridor_c: { floor: 2, x: 190, y: 132, label: 'Коридор у лестницы',sub: '2 этаж • центральный узел',       category: 'room',    align: 'center', dx: 0,   dy: -16 },
-      aud_4206:   { floor: 2, x: 96,  y: 132, label: '4206',              sub: '2 этаж • слева от лестницы',       category: 'room',    align: 'center', dx: 0,   dy: -14 },
-      aud_4206a:  { floor: 2, x: 252, y: 132, label: '4206а',             sub: '2 этаж • справа от лестницы',      category: 'room',    align: 'center', dx: 0,   dy: 16 },
-      aud_4207:   { floor: 2, x: 298, y: 94,  label: '4207',              sub: '2 этаж • справа по верхней стене', category: 'room',    align: 'center', dx: 0,   dy: -12 },
-      wing3_2:    { floor: 2, x: 344, y: 132, label: 'Переход в 3 корпус',sub: '2 этаж • направо по коридору',    category: 'room',    align: 'right',  dx: 8,   dy: 4 },
-      wing5_2:    { floor: 2, x: 44,  y: 132, label: 'Переход в 5 корпус',sub: '2 этаж • налево по коридору',     category: 'room',    align: 'left',   dx: -8,  dy: 4 }
+      aud_4206:   { floor: 2, x: 96,  y: 158, label: '4206',              sub: '2 этаж • слева от лестницы',       category: 'room',    align: 'center', dx: 0,   dy: 14 },
+      aud_4206a:  { floor: 2, x: 254, y: 158, label: '4206а',             sub: '2 этаж • справа от лестницы',      category: 'room',    align: 'center', dx: 0,   dy: 14 },
+      aud_4207:   { floor: 2, x: 294, y: 96,  label: '4207',              sub: '2 этаж • справа по верхней стене', category: 'room',    align: 'center', dx: 0,   dy: -10 },
+      wing3_2:    { floor: 2, x: 346, y: 112, label: 'Переход в 3 корпус',sub: '2 этаж • направо по коридору',    category: 'room',    align: 'right',  dx: 4,   dy: -8 },
+      wing5_2:    { floor: 2, x: 36,  y: 112, label: 'Переход в 5 корпус',sub: '2 этаж • налево по коридору',     category: 'room',    align: 'left',   dx: -4,  dy: -8 }
     },
     edges: [
       // 1 этаж
@@ -1256,12 +1256,6 @@
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('2 ЭТАЖ • КОРИДОР', 30, 68);
-
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillText('← 5 корпус', 30, 94);
-    ctx.textAlign = 'right';
-    ctx.fillText('3 корпус →', 350, 169);
   }
 
   function drawMap() {
@@ -1319,7 +1313,7 @@
         ctx.fill();
       }
 
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 10.5px sans-serif';
       ctx.textAlign = node.align || 'center';
       const tx = node.x + (node.dx || 0);
       const ty = node.y + (node.dy || 0);
