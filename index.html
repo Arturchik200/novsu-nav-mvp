@@ -264,13 +264,16 @@
       position: relative;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
-    canvas { width: 100%; display: block; }
-
+    .map-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
     .distance-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(255, 255, 255, 0.95);
+      background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
       padding: 5px 10px;
@@ -280,12 +283,8 @@
     }
 
     .floor-switcher {
-      position: absolute;
-      top: 10px;
-      right: 10px;
       display: flex;
-      background: rgba(241, 245, 249, 0.96);
-      border: 1px solid #cbd5e1;
+      background: #e2e8f0;
       border-radius: 9px;
       padding: 2px;
       gap: 2px;
@@ -293,7 +292,7 @@
     .floor-btn {
       border: none;
       background: transparent;
-      padding: 4px 8px;
+      padding: 4px 10px;
       border-radius: 7px;
       font-size: 11.5px;
       font-weight: 700;
@@ -304,6 +303,8 @@
       background: var(--primary);
       color: #fff;
     }
+
+    canvas { width: 100%; height: 310px; display: block; background: #ffffff; }
 
     .live-hint-box {
       background: var(--ok-bg);
@@ -581,9 +582,10 @@
     <div class="quick-strip">
       <div class="quick-strip-title">Популярные маршруты</div>
       <div class="quick-rooms" style="margin-top:0;">
-        <button class="chip-btn" type="button" onclick="quickGoTo('wardrobe_1')">Гардероб (30 шагов вперёд)</button>
+        <button class="chip-btn" type="button" onclick="quickGoTo('wardrobe_1')">Гардероб</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('aud_4207')">Ауд. 4207</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('aud_4206')">Ауд. 4206</button>
+        <button class="chip-btn" type="button" onclick="quickGoTo('aud_4206a')">Ауд. 4206а</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('wing3_2')">В 3 корпус</button>
         <button class="chip-btn" type="button" onclick="quickGoTo('wing5_2')">В 5 корпус</button>
       </div>
@@ -615,12 +617,14 @@
     </div>
 
     <div class="map-box">
-      <div class="distance-badge" id="routeSummary">~15 шагов</div>
-      <div class="floor-switcher">
-        <button type="button" class="floor-btn active" id="floorBtn1" onclick="setViewingFloor(1)">1 этаж</button>
-        <button type="button" class="floor-btn" id="floorBtn2" onclick="setViewingFloor(2)">2 этаж</button>
+      <div class="map-header-bar">
+        <div class="distance-badge" id="routeSummary">~15 шагов</div>
+        <div class="floor-switcher">
+          <button type="button" class="floor-btn active" id="floorBtn1" onclick="setViewingFloor(1)">1 этаж</button>
+          <button type="button" class="floor-btn" id="floorBtn2" onclick="setViewingFloor(2)">2 этаж</button>
+        </div>
       </div>
-      <canvas id="mapCanvas" width="380" height="295"></canvas>
+      <canvas id="mapCanvas" width="380" height="310"></canvas>
     </div>
 
     <div class="live-hint-box" id="liveInstructionBox">
@@ -724,20 +728,20 @@
 <script>
   const GRAPH_DATA = {
     nodes: {
-      // 1 этаж
-      entry_4:    { floor: 1, x: 190, y: 252, label: 'Вход 4 корпус',     sub: '1 этаж',                          category: 'service', align: 'center', dx: 0,   dy: 14 },
-      hall_1:     { floor: 1, x: 190, y: 184, label: 'Холл 1 этажа',      sub: '1 этаж • центр вестибюля',        category: 'service', align: 'center', dx: -46, dy: 4 },
-      wardrobe_1: { floor: 1, x: 190, y: 106, label: 'Гардероб',          sub: '1 этаж • 30 шагов прямо от холла', category: 'service', align: 'center', dx: 0,   dy: -13 },
-      stairs_1:   { floor: 1, x: 292, y: 184, label: 'Лестница на 2 эт.', sub: '1 этаж • подъём наверх',           category: 'service', align: 'center', dx: 0,   dy: -14 },
+      // 1 этаж: ровная геометрия по сетке (логический холст 380x310)
+      entry_4:    { floor: 1, x: 160, y: 266, label: 'Вход 4 корпус',  sub: '1 этаж',                          category: 'service', lx: 160, ly: 292 },
+      hall_1:     { floor: 1, x: 160, y: 185, label: 'Холл 1 этажа',   sub: '1 этаж • центр вестибюля',        category: 'service', lx: 84,  ly: 185 },
+      wardrobe_1: { floor: 1, x: 160, y: 84,  label: 'Гардероб',       sub: '1 этаж • 30 шагов прямо от холла', category: 'service', lx: 160, ly: 50  },
+      stairs_1:   { floor: 1, x: 290, y: 185, label: 'Лестница 2 эт.', sub: '1 этаж • подъём наверх',           category: 'service', lx: 290, ly: 234 },
 
-      // 2 этаж: выверенные позиции без наложений подписей
-      stairs_2:   { floor: 2, x: 190, y: 215, label: 'Лестница 2 этаж',   sub: '2 этаж • выход в коридор',         category: 'room',    align: 'center', dx: 0,   dy: 16 },
-      corridor_c: { floor: 2, x: 190, y: 132, label: 'Коридор у лестницы',sub: '2 этаж • центральный узел',       category: 'room',    align: 'center', dx: 0,   dy: -16 },
-      aud_4206:   { floor: 2, x: 96,  y: 158, label: '4206',              sub: '2 этаж • слева от лестницы',       category: 'room',    align: 'center', dx: 0,   dy: 14 },
-      aud_4206a:  { floor: 2, x: 254, y: 158, label: '4206а',             sub: '2 этаж • справа от лестницы',      category: 'room',    align: 'center', dx: 0,   dy: 14 },
-      aud_4207:   { floor: 2, x: 294, y: 96,  label: '4207',              sub: '2 этаж • справа по верхней стене', category: 'room',    align: 'center', dx: 0,   dy: -10 },
-      wing3_2:    { floor: 2, x: 346, y: 112, label: 'Переход в 3 корпус',sub: '2 этаж • направо по коридору',    category: 'room',    align: 'right',  dx: 4,   dy: -8 },
-      wing5_2:    { floor: 2, x: 36,  y: 112, label: 'Переход в 5 корпус',sub: '2 этаж • налево по коридору',     category: 'room',    align: 'left',   dx: -4,  dy: -8 }
+      // 2 этаж: чистая Т-образная схема без пересечения подписей
+      stairs_2:   { floor: 2, x: 190, y: 232, label: 'Лестница',       sub: '2 этаж • выход в коридор',         category: 'room',    lx: 190, ly: 280 },
+      corridor_c: { floor: 2, x: 190, y: 148, label: 'Площадка 2 эт.', sub: '2 этаж • центральный узел',        category: 'room',    lx: 190, ly: 148 },
+      aud_4206:   { floor: 2, x: 118, y: 148, label: '4206',           sub: '2 этаж • слева от лестницы',       category: 'room',    lx: 118, ly: 204 },
+      wing5_2:    { floor: 2, x: 48,  y: 148, label: 'В 5 корпус',     sub: '2 этаж • налево по коридору',      category: 'room',    lx: 56,  ly: 74  },
+      aud_4206a:  { floor: 2, x: 252, y: 148, label: '4206а',          sub: '2 этаж • справа от лестницы',      category: 'room',    lx: 258, ly: 204 },
+      aud_4207:   { floor: 2, x: 288, y: 108, label: '4207',           sub: '2 этаж • справа по верхней стене', category: 'room',    lx: 274, ly: 74  },
+      wing3_2:    { floor: 2, x: 334, y: 148, label: 'В 3 корпус',     sub: '2 этаж • направо по коридору',     category: 'room',    lx: 326, ly: 204 }
     },
     edges: [
       // 1 этаж
@@ -747,12 +751,12 @@
       // Переход между этажами
       { from: 'stairs_1',   to: 'stairs_2',   steps: 14, hint: 'Поднимитесь по лестнице на 2 этаж' },
       // 2 этаж
-      { from: 'stairs_2',   to: 'corridor_c', steps: 5,  hint: 'Выйдите с лестницы в широкий коридор 2 этажа' },
-      { from: 'corridor_c', to: 'aud_4206',   steps: 7,  hint: 'Поверните налево от лестничной площадки к 4206' },
-      { from: 'corridor_c', to: 'aud_4206a',  steps: 4,  hint: 'Пройдите вправо от лестничной площадки к 4206а' },
-      { from: 'aud_4206a',  to: 'aud_4207',   steps: 6,  hint: 'Пройдите дальше вправо и вверх к аудитории 4207' },
-      { from: 'aud_4207',   to: 'wing3_2',    steps: 6,  hint: 'Идите дальше направо в сторону 3 корпуса' },
-      { from: 'aud_4206',   to: 'wing5_2',    steps: 6,  hint: 'Идите дальше налево в сторону 5 корпуса' }
+      { from: 'stairs_2',   to: 'corridor_c', steps: 5,  hint: 'Выйдите с лестницы в коридор 2 этажа' },
+      { from: 'corridor_c', to: 'aud_4206',   steps: 7,  hint: 'Поверните налево от лестницы к кабинету 4206' },
+      { from: 'aud_4206',   to: 'wing5_2',    steps: 6,  hint: 'Идите дальше налево в сторону 5 корпуса' },
+      { from: 'corridor_c', to: 'aud_4206a',  steps: 4,  hint: 'Поверните направо от лестницы к кабинету 4206а' },
+      { from: 'aud_4206a',  to: 'aud_4207',   steps: 6,  hint: 'Пройдите правее и вверх к кабинету 4207' },
+      { from: 'aud_4207',   to: 'wing3_2',    steps: 6,  hint: 'Идите дальше направо в сторону 3 корпуса' }
     ]
   };
 
@@ -764,12 +768,21 @@
   let isNavigating = false;
   let viewingFloor = 1;
   let manualFloorOverride = false;
-  let userPos = { floor: 1, x: 190, y: 252, steps: 0 };
+  let userPos = { floor: 1, x: 160, y: 266, steps: 0 };
 
   const startSelect = document.getElementById('startRoom');
   const targetSelect = document.getElementById('targetRoom');
   const canvas = document.getElementById('mapCanvas');
   const ctx = canvas.getContext('2d');
+  const LOGICAL_W = 380;
+  const LOGICAL_H = 310;
+
+  function setupCanvasHiDPI() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = LOGICAL_W * dpr;
+    canvas.height = LOGICAL_H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
   function setViewingFloor(floorNum, isAuto = false) {
     viewingFloor = floorNum;
@@ -843,7 +856,7 @@
     const q = query.trim().toLowerCase();
 
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
-      if (id === 'hall_1' || id === 'stairs_1' || id === 'stairs_2') return;
+      if (id === 'hall_1' || id === 'stairs_1' || id === 'stairs_2' || id === 'corridor_c') return;
       if (category !== 'all' && node.category !== category) return;
       if (q && !node.label.toLowerCase().includes(q) && !node.sub.toLowerCase().includes(q)) return;
 
@@ -880,7 +893,7 @@
     document.getElementById('startScreenFloor').innerText = curNode.sub;
 
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
-      if (id === 'hall_1') return;
+      if (id === 'hall_1' || id === 'corridor_c') return;
       const btn = document.createElement('button');
       btn.className = 'result-item';
       btn.onclick = () => {
@@ -961,8 +974,9 @@
   }
 
   function initApp() {
+    setupCanvasHiDPI();
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
-      if (id === 'hall_1') return;
+      if (id === 'hall_1' || id === 'corridor_c') return;
       startSelect.add(new Option(`Откуда: ${node.label} (${node.floor} эт.)`, id));
       targetSelect.add(new Option(`Куда: ${node.label} (${node.floor} эт.)`, id));
     });
@@ -972,7 +986,7 @@
     const toParam = params.get('to');
 
     startSelect.value = GRAPH_DATA.nodes[fromParam] ? fromParam : 'entry_4';
-    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'wardrobe_1';
+    targetSelect.value = GRAPH_DATA.nodes[toParam] ? toParam : 'aud_4206';
     resetUserToNode(startSelect.value);
     updateStartBadge();
 
@@ -1018,11 +1032,11 @@
       'stairs_1->hall_1': 'Пройдите от лестницы в холл 1 этажа',
       'hall_1->entry_4': 'Пройдите к выходу из 4 корпуса',
       'corridor_c->stairs_2': 'Пройдите к лестнице на 2 этаже',
-      'aud_4206->corridor_c': 'Пройдите направо от 4206 к лестничной площадке',
-      'aud_4206a->corridor_c': 'Пройдите налево от 4206а к лестничной площадке',
+      'aud_4206->corridor_c': 'Пройдите направо от 4206 к лестнице',
+      'aud_4206a->corridor_c': 'Пройдите налево от 4206а к лестнице',
       'aud_4207->aud_4206a': 'Пройдите вниз и влево от 4207 к 4206а',
-      'wing3_2->aud_4207': 'Идите влево мимо 4207 к лестничной площадке',
-      'wing5_2->aud_4206': 'Идите направо мимо 4206 к лестничной площадке'
+      'wing3_2->aud_4207': 'Идите влево мимо 4207 к лестнице',
+      'wing5_2->aud_4206': 'Идите направо мимо 4206 к лестнице'
     };
     return mapBack[`${fromId}->${toId}`] || 'Идите в обратном направлении по коридору';
   }
@@ -1155,6 +1169,20 @@
     drawMap();
   }
 
+  function drawRoundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
   function drawArrowHead(x, y, angle) {
     const size = 6.5;
     ctx.save();
@@ -1171,95 +1199,164 @@
     ctx.restore();
   }
 
-  function drawFloor1Plan() {
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(142, 92, 96, 124);
-    ctx.fillRect(142, 152, 202, 64);
+  function drawNodeBadge(node, isStart, isTarget) {
+    ctx.save();
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const textW = ctx.measureText(node.label).width;
+    const padX = 8;
+    const boxW = textW + padX * 2;
+    const boxH = 21;
 
+    // Удерживаем плашку строго внутри границ карты
+    const bx = Math.max(8, Math.min(LOGICAL_W - boxW - 8, node.lx - boxW / 2));
+    const by = Math.max(24, Math.min(LOGICAL_H - boxH - 6, node.ly - boxH / 2));
+
+    // Тонкая выноска от точки к центру плашки
+    ctx.strokeStyle = isTarget ? '#2563eb' : '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(node.x, node.y);
+    ctx.lineTo(bx + boxW / 2, by + boxH / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Фон плашки
+    drawRoundRect(bx, by, boxW, boxH, 7);
+    if (isTarget) {
+      ctx.fillStyle = '#0f172a';
+    } else if (isStart) {
+      ctx.fillStyle = '#f0fdf4';
+    } else {
+      ctx.fillStyle = '#ffffff';
+    }
+    ctx.fill();
+
+    ctx.lineWidth = isTarget ? 1.5 : 1.2;
+    ctx.strokeStyle = isTarget ? '#0f172a' : (isStart ? '#22c55e' : '#cbd5e1');
+    ctx.stroke();
+
+    // Текст внутри плашки
+    ctx.fillStyle = isTarget ? '#ffffff' : (isStart ? '#15803d' : '#0f172a');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(node.label, bx + boxW / 2, by + boxH / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function drawFloor1Plan() {
+    // Заголовок этажа
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 10.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('1 ЭТАЖ • ВЕСТИБЮЛЬ', 14, 18);
+
+    // Зона гардероба (прямо впереди на 30 шагов)
     ctx.fillStyle = '#eff6ff';
-    ctx.fillRect(142, 86, 96, 42);
+    ctx.fillRect(116, 68, 88, 46);
     ctx.strokeStyle = '#93c5fd';
     ctx.lineWidth = 1.4;
-    ctx.strokeRect(142, 86, 96, 42);
+    ctx.strokeRect(116, 68, 88, 46);
 
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(150, 216, 80, 52);
+    // Вертикальный проход от входа через холл к гардеробу
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(130, 114, 60, 102);
 
+    // Горизонтальный коридор вправо к лестнице
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(190, 158, 146, 54);
+
+    // Входной тамбур снизу
     ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(256, 156, 82, 56);
+    ctx.fillRect(136, 216, 48, 56);
+
+    // Лестница на 2 этаж справа
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(262, 162, 70, 46);
     ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1.3;
-    for (let sx = 266; sx <= 328; sx += 11) {
+    ctx.lineWidth = 1.2;
+    for (let sx = 270; sx <= 326; sx += 11) {
       ctx.beginPath();
-      ctx.moveTo(sx, 162);
-      ctx.lineTo(sx, 206);
+      ctx.moveTo(sx, 166);
+      ctx.lineTo(sx, 204);
       ctx.stroke();
     }
 
+    // Контур стен 1 этажа
     ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(142, 216);
-    ctx.lineTo(142, 86);
-    ctx.lineTo(238, 86);
-    ctx.lineTo(238, 152);
-    ctx.lineTo(344, 152);
-    ctx.lineTo(344, 216);
-    ctx.lineTo(230, 216);
-    ctx.lineTo(230, 268);
-    ctx.moveTo(150, 268);
-    ctx.lineTo(150, 216);
-    ctx.lineTo(142, 216);
+    // Левая стена
+    ctx.moveTo(136, 272);
+    ctx.lineTo(136, 216);
+    ctx.lineTo(130, 216);
+    ctx.lineTo(130, 114);
+    ctx.lineTo(116, 114);
+    ctx.lineTo(116, 68);
+    ctx.lineTo(204, 68);
+    ctx.lineTo(204, 114);
+    ctx.lineTo(190, 114);
+    ctx.lineTo(190, 158);
+    // Правое крыло к лестнице
+    ctx.lineTo(336, 158);
+    ctx.lineTo(336, 212);
+    ctx.lineTo(190, 212);
+    ctx.lineTo(190, 216);
+    ctx.lineTo(184, 216);
+    ctx.lineTo(184, 272);
     ctx.stroke();
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('1 ЭТАЖ • ВПЕРЁД ГАРДЕРОБ (30 Ш.)', 24, 72);
   }
 
   function drawFloor2Plan() {
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(26, 78, 328, 100);
+    // Заголовок этажа
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 10.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('2 ЭТАЖ • ГЛАВНЫЙ КОРИДОР', 14, 18);
 
+    // Основной горизонтальный коридор 2 этажа
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(22, 96, 336, 82);
+
+    // Лестничный марш снизу по центру
     ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(148, 178, 84, 88);
+    ctx.fillRect(156, 178, 68, 72);
     ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1.3;
-    for (let sy = 190; sy <= 236; sy += 11) {
+    ctx.lineWidth = 1.2;
+    for (let sy = 188; sy <= 238; sy += 10) {
       ctx.beginPath();
-      ctx.moveTo(156, sy);
-      ctx.lineTo(224, sy);
+      ctx.moveTo(164, sy);
+      ctx.lineTo(216, sy);
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('ЛЕСТНИЦА', 190, 258);
+    // Двери/ниши кабинетов для наглядности
+    ctx.fillStyle = '#eff6ff';
+    ctx.fillRect(102, 166, 32, 12); // 4206
+    ctx.fillRect(236, 166, 32, 12); // 4206а
+    ctx.fillRect(272, 96, 32, 12);  // 4207
 
+    // Контур стен 2 этажа
     ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(26, 78);
-    ctx.lineTo(354, 78);
-
-    ctx.moveTo(26, 178);
-    ctx.lineTo(148, 178);
-    ctx.lineTo(148, 266);
-    ctx.lineTo(232, 266);
-    ctx.lineTo(232, 178);
-    ctx.lineTo(354, 178);
+    // Верхняя стена коридора
+    ctx.moveTo(22, 96);
+    ctx.lineTo(358, 96);
+    // Нижняя стена слева + шахта лестницы + нижняя стена справа
+    ctx.moveTo(22, 178);
+    ctx.lineTo(156, 178);
+    ctx.lineTo(156, 250);
+    ctx.lineTo(224, 250);
+    ctx.lineTo(224, 178);
+    ctx.lineTo(358, 178);
     ctx.stroke();
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('2 ЭТАЖ • КОРИДОР', 30, 68);
   }
 
   function drawMap() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
     if (viewingFloor === 1) {
       drawFloor1Plan();
@@ -1267,6 +1364,7 @@
       drawFloor2Plan();
     }
 
+    // 1. Линия активного маршрута
     for (let i = 0; i < currentPath.length - 1; i++) {
       const n1 = GRAPH_DATA.nodes[currentPath[i]];
       const n2 = GRAPH_DATA.nodes[currentPath[i + 1]];
@@ -1287,6 +1385,17 @@
       drawArrowHead(mx, my, Math.atan2(n2.y - n1.y, n2.x - n1.x));
     }
 
+    // 2. Плашки подписей (рисуются до точек, чтобы точки были поверх)
+    Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
+      if (node.floor !== viewingFloor) return;
+      if (id === 'corridor_c') return;
+
+      const isStart = (id === startSelect.value);
+      const isTarget = (id === targetSelect.value);
+      drawNodeBadge(node, isStart, isTarget);
+    });
+
+    // 3. Сами узлы-точки на плане
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       if (node.floor !== viewingFloor) return;
       if (id === 'corridor_c') return;
@@ -1295,49 +1404,42 @@
       const isTarget = (id === targetSelect.value);
 
       if (isTarget) {
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = '#2563eb';
         ctx.beginPath();
-        ctx.arc(node.x, node.y - 7, 6.5, Math.PI, 0);
-        ctx.lineTo(node.x, node.y);
-        ctx.closePath();
+        ctx.arc(node.x, node.y, 6, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       } else if (isStart) {
         ctx.fillStyle = '#16a34a';
         ctx.beginPath();
         ctx.arc(node.x, node.y, 5.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
       } else {
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.arc(node.x, node.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, 4, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      ctx.font = 'bold 10.5px sans-serif';
-      ctx.textAlign = node.align || 'center';
-      const tx = node.x + (node.dx || 0);
-      const ty = node.y + (node.dy || 0);
-
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(255,255,255,0.96)';
-      ctx.strokeText(node.label, tx, ty);
-
-      ctx.fillStyle = isStart ? '#15803d' : '#0f172a';
-      ctx.fillText(node.label, tx, ty);
     });
 
+    // 4. Живой маркер пользователя
     if (userPos.floor === viewingFloor) {
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.24)';
       ctx.beginPath();
-      ctx.arc(userPos.x, userPos.y, 12, 0, Math.PI * 2);
+      ctx.arc(userPos.x, userPos.y, 13, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#2563eb';
       ctx.beginPath();
-      ctx.arc(userPos.x, userPos.y, 5.5, 0, Math.PI * 2);
+      ctx.arc(userPos.x, userPos.y, 6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
       ctx.stroke();
     }
   }
