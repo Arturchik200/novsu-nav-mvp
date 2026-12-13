@@ -535,7 +535,7 @@
 
     <div class="hero-card">
       <div class="hero-title">Куда идём<br>по корпусу?</div>
-      <p class="hero-sub">Выбери нужную аудиторию или гардероб — навигатор сам проведёт по 1 и 2 этажу.</p>
+      <p class="hero-sub">Выбери куда тебе нужно дойти — навигатор сам проведёт по этажам и подскажет дорогу.</p>
     </div>
 
     <div class="search-box">
@@ -656,7 +656,7 @@
     <div class="photo-box">
       <div style="font-weight: 800; font-size: 15px; margin-bottom: 5px;">Сфоткай номер аудитории рядом</div>
       <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.35;">
-        На 1 этаже от входа в холл и в 30 шагах прямо впереди — гардероб. На 2 этаже у лестницы: слева 4206, вверху справа 4207.
+        На 1 этаже от входа в холл и в 30 шагах прямо впереди — гардероб. На 2 этаже у лестницы: слева 4206, справа 4206а и 4207.
       </div>
 
       <input type="file" id="signPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleSignPhoto(event)">
@@ -694,7 +694,7 @@
     <div class="info-box">
       <strong>Этажи 4 корпуса:</strong><br>
       • <b>1 этаж:</b> вход в 4 корпус, холл и в 30 шагах прямо впереди — гардероб; справа — лестница на 2 этаж.<br>
-      • <b>2 этаж:</b> выход с лестницы в широкий коридор, слева 4206 и 4206а, справа 4207, далее переход в 3 и 5 корпуса.
+      • <b>2 этаж:</b> выход с лестницы в широкий коридор, слева 4206, справа 4206а и 4207, далее переход в 3 и 5 корпуса.
     </div>
   </div>
 
@@ -724,18 +724,18 @@
 <script>
   const GRAPH_DATA = {
     nodes: {
-      // 1 этаж: вход -> холл -> гардероб в 30 шагах прямо впереди, либо лестница направо
+      // 1 этаж
       entry_4:    { floor: 1, x: 190, y: 252, label: 'Вход 4 корпус',     sub: '1 этаж',                          category: 'service', align: 'center', dx: 0,   dy: 14 },
       hall_1:     { floor: 1, x: 190, y: 184, label: 'Холл 1 этажа',      sub: '1 этаж • центр вестибюля',        category: 'service', align: 'center', dx: -46, dy: 4 },
       wardrobe_1: { floor: 1, x: 190, y: 106, label: 'Гардероб',          sub: '1 этаж • 30 шагов прямо от холла', category: 'service', align: 'center', dx: 0,   dy: -13 },
       stairs_1:   { floor: 1, x: 292, y: 184, label: 'Лестница на 2 эт.', sub: '1 этаж • подъём наверх',           category: 'service', align: 'center', dx: 0,   dy: -14 },
 
-      // 2 этаж
+      // 2 этаж: 4206 слева от лестничной площадки, 4206а и 4207 справа от неё
       stairs_2:   { floor: 2, x: 190, y: 215, label: 'Лестница 2 этаж',   sub: '2 этаж • выход в коридор',         category: 'room',    align: 'center', dx: 0,   dy: 16 },
       corridor_c: { floor: 2, x: 190, y: 132, label: 'Коридор у лестницы',sub: '2 этаж • центральный узел',       category: 'room',    align: 'center', dx: 0,   dy: -16 },
-      aud_4206a:  { floor: 2, x: 122, y: 174, label: '4206а',             sub: '2 этаж • слева от лестницы',       category: 'room',    align: 'center', dx: 0,   dy: 15 },
-      aud_4206:   { floor: 2, x: 84,  y: 174, label: '4206',              sub: '2 этаж • левее вдоль стены',       category: 'room',    align: 'center', dx: -18, dy: 4 },
-      aud_4207:   { floor: 2, x: 294, y: 90,  label: '4207',              sub: '2 этаж • справа по верхней стене', category: 'room',    align: 'center', dx: 0,   dy: -12 },
+      aud_4206:   { floor: 2, x: 96,  y: 132, label: '4206',              sub: '2 этаж • слева от лестницы',       category: 'room',    align: 'center', dx: 0,   dy: -14 },
+      aud_4206a:  { floor: 2, x: 252, y: 132, label: '4206а',             sub: '2 этаж • справа от лестницы',      category: 'room',    align: 'center', dx: 0,   dy: 16 },
+      aud_4207:   { floor: 2, x: 298, y: 94,  label: '4207',              sub: '2 этаж • справа по верхней стене', category: 'room',    align: 'center', dx: 0,   dy: -12 },
       wing3_2:    { floor: 2, x: 344, y: 132, label: 'Переход в 3 корпус',sub: '2 этаж • направо по коридору',    category: 'room',    align: 'right',  dx: 8,   dy: 4 },
       wing5_2:    { floor: 2, x: 44,  y: 132, label: 'Переход в 5 корпус',sub: '2 этаж • налево по коридору',     category: 'room',    align: 'left',   dx: -8,  dy: 4 }
     },
@@ -748,11 +748,11 @@
       { from: 'stairs_1',   to: 'stairs_2',   steps: 14, hint: 'Поднимитесь по лестнице на 2 этаж' },
       // 2 этаж
       { from: 'stairs_2',   to: 'corridor_c', steps: 5,  hint: 'Выйдите с лестницы в широкий коридор 2 этажа' },
-      { from: 'corridor_c', to: 'aud_4206a',  steps: 5,  hint: 'Поверните налево к двери 4206а' },
-      { from: 'aud_4206a',  to: 'aud_4206',   steps: 4,  hint: 'Пройдите немного левее к аудитории 4206' },
-      { from: 'corridor_c', to: 'aud_4207',   steps: 10, hint: 'Поверните направо и пройдите к аудитории 4207' },
-      { from: 'aud_4207',   to: 'wing3_2',    steps: 7,  hint: 'Идите дальше направо в сторону 3 корпуса' },
-      { from: 'corridor_c', to: 'wing5_2',    steps: 11, hint: 'Идите прямо налево в сторону 5 корпуса' }
+      { from: 'corridor_c', to: 'aud_4206',   steps: 7,  hint: 'Поверните налево от лестничной площадки к 4206' },
+      { from: 'corridor_c', to: 'aud_4206a',  steps: 4,  hint: 'Пройдите вправо от лестничной площадки к 4206а' },
+      { from: 'aud_4206a',  to: 'aud_4207',   steps: 6,  hint: 'Пройдите дальше вправо и вверх к аудитории 4207' },
+      { from: 'aud_4207',   to: 'wing3_2',    steps: 6,  hint: 'Идите дальше направо в сторону 3 корпуса' },
+      { from: 'aud_4206',   to: 'wing5_2',    steps: 6,  hint: 'Идите дальше налево в сторону 5 корпуса' }
     ]
   };
 
@@ -944,7 +944,7 @@
         else if (num >= 4200 && num < 4300) {
           if (num <= 4205) matchedNodeId = 'wing3_2';
           else if (num >= 4208) matchedNodeId = 'wing5_2';
-          else matchedNodeId = (num % 2 !== 0) ? 'aud_4207' : 'aud_4206';
+          else matchedNodeId = (num % 2 !== 0) ? 'aud_4207' : 'aud_4206a';
         }
       }
     }
@@ -1018,11 +1018,11 @@
       'stairs_1->hall_1': 'Пройдите от лестницы в холл 1 этажа',
       'hall_1->entry_4': 'Пройдите к выходу из 4 корпуса',
       'corridor_c->stairs_2': 'Пройдите к лестнице на 2 этаже',
-      'aud_4206->aud_4206a': 'Пройдите правее мимо 4206а',
-      'aud_4206a->corridor_c': 'Вернитесь к выходу у лестницы',
-      'aud_4207->corridor_c': 'Вернитесь по коридору к лестнице',
-      'wing3_2->aud_4207': 'Идите влево мимо 4207 к лестнице',
-      'wing5_2->corridor_c': 'Идите направо по коридору к лестнице'
+      'aud_4206->corridor_c': 'Пройдите направо от 4206 к лестничной площадке',
+      'aud_4206a->corridor_c': 'Пройдите налево от 4206а к лестничной площадке',
+      'aud_4207->aud_4206a': 'Пройдите вниз и влево от 4207 к 4206а',
+      'wing3_2->aud_4207': 'Идите влево мимо 4207 к лестничной площадке',
+      'wing5_2->aud_4206': 'Идите направо мимо 4206 к лестничной площадке'
     };
     return mapBack[`${fromId}->${toId}`] || 'Идите в обратном направлении по коридору';
   }
@@ -1172,23 +1172,19 @@
   }
 
   function drawFloor1Plan() {
-    // Основной холл 1 этажа + проход прямо впереди к гардеробу
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(142, 92, 96, 124);
     ctx.fillRect(142, 152, 202, 64);
 
-    // Зона гардероба прямо впереди от холла
     ctx.fillStyle = '#eff6ff';
     ctx.fillRect(142, 86, 96, 42);
     ctx.strokeStyle = '#93c5fd';
     ctx.lineWidth = 1.4;
     ctx.strokeRect(142, 86, 96, 42);
 
-    // Входной тамбур снизу
     ctx.fillStyle = '#f1f5f9';
     ctx.fillRect(150, 216, 80, 52);
 
-    // Лестница на 2 этаж справа
     ctx.fillStyle = '#f1f5f9';
     ctx.fillRect(256, 156, 82, 56);
     ctx.strokeStyle = '#94a3b8';
@@ -1200,7 +1196,6 @@
       ctx.stroke();
     }
 
-    // Стены 1 этажа
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
@@ -1278,7 +1273,6 @@
       drawFloor2Plan();
     }
 
-    // Линия маршрута по текущему этажу
     for (let i = 0; i < currentPath.length - 1; i++) {
       const n1 = GRAPH_DATA.nodes[currentPath[i]];
       const n2 = GRAPH_DATA.nodes[currentPath[i + 1]];
@@ -1299,7 +1293,6 @@
       drawArrowHead(mx, my, Math.atan2(n2.y - n1.y, n2.x - n1.x));
     }
 
-    // Подписи точек текущего этажа
     Object.entries(GRAPH_DATA.nodes).forEach(([id, node]) => {
       if (node.floor !== viewingFloor) return;
       if (id === 'corridor_c') return;
@@ -1339,7 +1332,6 @@
       ctx.fillText(node.label, tx, ty);
     });
 
-    // Позиция пользователя на карте
     if (userPos.floor === viewingFloor) {
       ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
       ctx.beginPath();
@@ -1356,7 +1348,6 @@
     }
   }
 
-  // Более спокойный и точный детектор шагов (чтобы шаги не засчитывались слишком быстро)
   const STEP_THRESHOLD = 4.2;
   const MAX_SHAKE_DELTA = 14.0;
   const STEP_COOLDOWN_MS = 650;
